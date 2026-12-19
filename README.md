@@ -53,6 +53,8 @@ Microsoft Outlook 2013, built with Flutter.
 
 **Everywhere**
 - Outlook 2013 look: ribbon, File backstage, folder pane, status bar and navigation bar
+- **Office Theme:** White, Dark Gray, or the desktop's own light or dark setting (File → Options → General). Messages you read and write stay black on white, as they are sent and printed.
+- **Email links:** `mailto:` links on web pages and in other programs open a new message in Look In once it is the default email app (File → Options → **Make Default**). Starting Look In again brings the open window forward instead of opening a second one.
 - Keyboard shortcuts (see below)
 - Account setup wizard with auto-detection: built-in presets, Thunderbird's ISPDB and the domain's autoconfig and MX records, followed by a connection test
 
@@ -81,6 +83,7 @@ Optional at runtime:
 - A notification daemon for desktop notifications.
 - `hunspell` and a dictionary (for example `hunspell-en-us`) for spell checking; `enchant-2` also works.
 - `wl-clipboard` (Wayland) or `xclip` (X11) to paste pictures, copied files and formatted text. Without them pictures still paste under X11 through a bundled helper, and text always pastes.
+- `xdg-utils` (`xdg-mime`) to make Look In the default email app from Options.
 
 ### Build and run
 
@@ -99,7 +102,20 @@ flutter build linux --release
 ./packaging/install.sh --uninstall
 ```
 
-The script copies the bundle to `~/.local/lib/look-in`, links `~/.local/bin/look_in`, and adds Look In to your applications menu. Use `PREFIX=/usr/local sudo -E ./packaging/install.sh` for a system-wide install.
+The script copies the bundle to `~/.local/lib/look-in`, links `~/.local/bin/look_in`, and adds Look In to your applications menu with its icon and AppStream information. The menu entry handles `mailto:` links and has a **New Message** action. Use `PREFIX=/usr/local sudo -E ./packaging/install.sh` for a system-wide install.
+
+### Flatpak
+
+`packaging/flatpak/systems.fu.look_in.yml` packages a release build as a Flatpak (the Flutter SDK isn't available inside the Flatpak SDK, so the app is built first):
+
+```bash
+flutter build linux --release
+flatpak-builder --user --install --force-clean build-flatpak \
+  packaging/flatpak/systems.fu.look_in.yml
+flatpak run systems.fu.look_in
+```
+
+It needs the `org.freedesktop.Platform` and `org.freedesktop.Sdk` 25.08 runtimes from Flathub. The Flatpak builds hunspell in and reads the dictionaries installed on your computer. Its data lives in `~/.var/app/systems.fu.look_in`, separate from a regular install.
 
 ### Account setup
 
@@ -162,7 +178,8 @@ Certificate checks are on by default. **Accept invalid certificates** is a per-a
 ```
 lib/
   main.dart, app.dart          Entry point, providers, first-run routing
-  theme/                       Outlook 2013 colors, text styles, ThemeData
+  theme/                       Outlook 2013 colors (light and dark palettes),
+                               text styles, ThemeData; Office Theme choice
   models/                      Accounts, messages, folders, contacts and groups,
                                events and recurrence, rules, outgoing mail
   services/
@@ -190,6 +207,9 @@ lib/
     notification_service.dart  Desktop notifications over D-Bus
     file_dialogs.dart          Portal / zenity / kdialog file dialogs
     print_service.dart         Printable HTML
+    mailto.dart                mailto: links (RFC 6068)
+    desktop_links.dart         Links handed over by the desktop or a second start
+    default_mail_app.dart      Default email app (xdg-mime)
   providers/                   Mail (sync, offline queue, Outbox with
                                scheduled sending, rules),
                                accounts, calendar, contacts, navigation
@@ -198,9 +218,11 @@ lib/
   widgets/                     Ribbon, folder pane, message list, reading pane,
                                status bar, navigation bar, dialogs;
                                compose/: editor, format controls, spelling
-linux/                         GTK runner (application id systems.fu.look_in)
+linux/                         GTK runner (application id systems.fu.look_in;
+                               one window, mailto: links over D-Bus)
 tool/                          Test helpers (throwaway keyring session)
-packaging/                     Desktop entry and install script
+packaging/                     Desktop entry, icon, AppStream metainfo,
+                               install script, Flatpak manifest
 ```
 
 The mail provider is offline-first. The UI reads from the local store. Sync runs in the background on each account's interval and on F9. Every server change is either applied right away or queued in the pending-operations list and replayed when the connection returns.
@@ -258,6 +280,8 @@ To try the app against GreenMail, add an account for `alice@example.com` (passwo
 - Held and delayed messages are sent by Look In itself, so it must be running at that time; a message whose time passed while Look In was closed goes out at the next start.
 - Spell checking doesn't check grammar.
 - There is no system tray icon.
+- The Flatpak manifest hasn't been built and tested yet.
+- Look In runs one window per desktop session. A second copy for another profile (another `HOME`) needs its own D-Bus session.
 - Sync fetches the most recent messages of each folder. Older ones are fetched with **More messages on the server** at the end of the message list.
 - Recurring meetings from another time zone are expanded in your local time. If the two zones change daylight-saving time on different dates, an occurrence can be off by an hour in the weeks between.
 

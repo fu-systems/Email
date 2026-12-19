@@ -15,7 +15,7 @@ Phase 4: Ribbon & UI Wiring         [##########] 100%  COMPLETE
 Phase 5: Linux Platform & Build     [##########] 100%  COMPLETE
 Phase 6: Persistence & Offline      [##########] 100%  COMPLETE
 Phase 7: Advanced Features          [##########] 100%  COMPLETE
-Phase 8: Next                       [#######---]  70%  IN PROGRESS  <-- current
+Phase 8: Next                       [########--]  80%  IN PROGRESS  <-- current
 ```
 
 ---
@@ -173,8 +173,11 @@ Deviations:
 | Microsoft Graph calendar and contacts | **Done**: each Microsoft account's default calendar and contacts folder sync both ways (calendarView and contacts delta, changed fields only, newer change wins); calendar checkboxes and default calendar, address books in People, invitations answered through Graph |
 | More Microsoft calendars and contact folders | Other and shared calendars, contact subfolders, contact photos, editing whole recurring series |
 | IMAP IDLE push | Sync currently polls on each account's interval |
-| System tray icon and single-instance handling (`mailto:` links) | |
-| Flatpak / AppImage packaging | |
+| Single-instance handling and `mailto:` links | **Done**: GApplication forwards links from a second start over D-Bus; RFC 6068 parsing; Make Default (xdg-mime) |
+| Dark mode | **Done**: Office Theme (White, Dark Gray, follow the desktop); message bodies stay on white |
+| System tray icon | |
+| Flatpak packaging | **Done** (manifest, icon, AppStream metainfo); not yet built here, as Flathub was unreachable |
+| AppImage packaging | |
 | Conversation (thread) view | |
 
 ---
@@ -185,7 +188,9 @@ Deviations:
 lib/
 ├── main.dart                          # Entry point, opens the data store
 ├── app.dart                           # MaterialApp + Provider setup + routing
-├── theme/outlook_theme.dart           # Colors, text styles, ThemeData
+├── theme/
+│   ├── outlook_theme.dart             # Light/dark palettes, text styles, ThemeData
+│   └── theme_controller.dart          # Office Theme choice, follows the desktop
 ├── models/
 │   ├── email_account.dart             # Account, protocols, provider presets
 │   ├── email_message.dart             # Message, EmailAddress, Attachment
@@ -214,6 +219,9 @@ lib/
 │   ├── notification_service.dart      # D-Bus notifications
 │   ├── file_dialogs.dart              # File pickers and opening files
 │   ├── print_service.dart             # Printable HTML
+│   ├── mailto.dart                    # mailto: links (RFC 6068)
+│   ├── desktop_links.dart             # Links from the desktop / a second start
+│   ├── default_mail_app.dart          # Default email app (xdg-mime)
 │   └── app_log.dart                   # Error log file
 ├── screens/
 │   ├── home_screen.dart               # Layout, ribbons, shortcuts
