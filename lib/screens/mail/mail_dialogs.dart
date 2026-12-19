@@ -341,7 +341,7 @@ class _RulesDialogState extends State<RulesDialog> {
               border: Border.all(color: OutlookTheme.dividerColor),
             ),
             child: _rules.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No rules yet. Rules run on new messages that arrive '
                       'in your Inbox.',
@@ -381,7 +381,7 @@ class _RulesDialogState extends State<RulesDialog> {
                                             fontWeight: FontWeight.w600)),
                                     Text(
                                       '${account == null ? 'All accounts' : account.emailAddress} · ${r.summary}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 11.5,
                                           color: OutlookTheme.textSecondary),
                                       overflow: TextOverflow.ellipsis,
@@ -397,7 +397,7 @@ class _RulesDialogState extends State<RulesDialog> {
                   ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Rules are applied in order to new messages arriving in the Inbox '
             'of each account.',
             style: TextStyle(fontSize: 11.5, color: OutlookTheme.textSecondary),
@@ -652,7 +652,7 @@ class _RuleEditorDialogState extends State<RuleEditorDialog> {
                     ),
                   ),
                 if (_accountId == null)
-                  const Expanded(
+                  Expanded(
                     child: Text(' (choose an account above)',
                         style: TextStyle(
                             fontSize: 12, color: OutlookTheme.textMuted)),
@@ -698,7 +698,7 @@ class _RuleEditorDialogState extends State<RuleEditorDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(_error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12, color: OutlookTheme.flaggedColor)),
             ),
         ],

@@ -17,7 +17,7 @@ class OutlookNavigationBar extends StatelessWidget {
 
     return Container(
       height: OutlookTheme.navigationBarHeight,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: OutlookTheme.navBarBackground,
         border: Border(top: BorderSide(color: OutlookTheme.dividerColor)),
       ),
@@ -95,7 +95,7 @@ class _NavButtonState extends State<_NavButton> {
                   const SizedBox(width: 4),
                   Text(
                     '${widget.badge}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: OutlookTheme.primaryBlue,

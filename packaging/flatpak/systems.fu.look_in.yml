@@ -1,0 +1,66 @@
+# Look In as a Flatpak, made from a release build:
+#
+#   flutter build linux --release
+#   flatpak-builder --user --install --force-clean build-flatpak \
+#     packaging/flatpak/systems.fu.look_in.yml
+#
+# Flutter isn't part of the Flatpak SDK, so the app is built outside and the
+# finished bundle is packaged here.
+app-id: systems.fu.look_in
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: look_in
+finish-args:
+  - --share=ipc
+  # Mail servers, Microsoft sign-in (its browser redirect reaches Look In on
+  # localhost) and Microsoft Graph.
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # New-mail and reminder alerts, and the system keyring for passwords.
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+  # "Save All Attachments" defaults to Downloads; other files go through the
+  # file chooser portal.
+  - --filesystem=xdg-download
+  # Spelling dictionaries installed on the computer (read-only).
+  - --filesystem=host-os:ro
+  - --env=DICPATH=/app/share/hunspell:/run/host/usr/share/hunspell:/run/host/usr/share/myspell
+modules:
+  # hunspell for spell checking; the runtime doesn't include the program.
+  - name: hunspell
+    buildsystem: autotools
+    config-opts:
+      - --disable-static
+      - --without-ui
+      - --without-readline
+    cleanup:
+      - /include
+      - /lib/pkgconfig
+      - /share/man
+    sources:
+      - type: archive
+        url: https://github.com/hunspell/hunspell/releases/download/v1.7.2/hunspell-1.7.2.tar.gz
+        sha256: 11ddfa39afe28c28539fe65fc4f1592d410c1e9b6dd7d8a91ca25d85e9ec65b8
+
+  - name: look-in
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/look-in /app/bin
+      - cp -R bundle/. /app/lib/look-in/
+      - ln -s /app/lib/look-in/look_in /app/bin/look_in
+      - install -Dm644 systems.fu.look_in.desktop /app/share/applications/systems.fu.look_in.desktop
+      - install -Dm644 systems.fu.look_in.svg /app/share/icons/hicolor/scalable/apps/systems.fu.look_in.svg
+      - install -Dm644 systems.fu.look_in.metainfo.xml /app/share/metainfo/systems.fu.look_in.metainfo.xml
+    sources:
+      - type: dir
+        path: ../../build/linux/x64/release/bundle
+        dest: bundle
+      - type: file
+        path: ../systems.fu.look_in.desktop
+      - type: file
+        path: ../icons/systems.fu.look_in.svg
+      - type: file
+        path: ../systems.fu.look_in.metainfo.xml

@@ -41,7 +41,7 @@ class FormRow extends StatelessWidget {
             padding: EdgeInsets.only(top: alignTop ? 8 : 0),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 13, color: OutlookTheme.textSecondary),
             ),
           ),
@@ -57,7 +57,7 @@ Widget dropdownItemText(String text) => Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 13, color: OutlookTheme.textPrimary),
+      style: TextStyle(fontSize: 13, color: OutlookTheme.textPrimary),
     );
 
 /// A controlled dropdown styled like the form's text fields.
@@ -186,7 +186,7 @@ class DateField extends StatelessWidget {
               style: _fieldTextStyle,
             ),
           ),
-          const Icon(Icons.calendar_today,
+          Icon(Icons.calendar_today,
               size: 14, color: OutlookTheme.textSecondary),
         ],
       ),
@@ -365,18 +365,18 @@ class InfoBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4CE),
-        border: Border.all(color: const Color(0xFFF2DE9B)),
+        color: OutlookTheme.infoBarBackground,
+        border: Border.all(color: OutlookTheme.infoBarBorder),
         borderRadius: BorderRadius.circular(2),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline,
+          Icon(Icons.info_outline,
               size: 14, color: OutlookTheme.textSecondary),
           const SizedBox(width: 6),
           Expanded(
             child: Text(text,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: OutlookTheme.textPrimary)),
           ),
         ],
@@ -396,7 +396,7 @@ class FieldError extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: formLabelWidth, top: 4),
       child: Text(text,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 12, color: OutlookTheme.flaggedColor)),
     );
   }

@@ -10,7 +10,7 @@ import 'calendar_actions.dart';
 import 'calendar_layout.dart';
 import 'event_chip.dart';
 
-const _gridLineColor = Color(0xFFE1E1E1);
+Color get _gridLineColor => OutlookTheme.calendarGridLine;
 
 /// The Month view: six weeks of days, Sunday first.
 ///
@@ -85,7 +85,7 @@ class _WeekdayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 26,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: LayoutBuilder(builder: (context, constraints) {
@@ -102,7 +102,7 @@ class _WeekdayHeader extends StatelessWidget {
                         : weekdayName(weekday),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: OutlookTheme.textSecondary),
                   ),
                 ),
@@ -161,9 +161,9 @@ class _MonthCell extends StatelessWidget {
           color: isSelected
               ? OutlookTheme.calendarSelected
               : inMonth
-                  ? Colors.white
-                  : const Color(0xFFF7F7F7),
-          border: const Border(
+                  ? OutlookTheme.surface
+                  : OutlookTheme.calendarOtherMonth,
+          border: Border(
             right: BorderSide(color: _gridLineColor),
             bottom: BorderSide(color: _gridLineColor),
           ),
@@ -311,7 +311,7 @@ class _MoreLink extends StatelessWidget {
           child: Text(
             '+$count more',
             maxLines: 1,
-            style: const TextStyle(fontSize: 11.5, color: OutlookTheme.textLink),
+            style: TextStyle(fontSize: 11.5, color: OutlookTheme.textLink),
           ),
         ),
       ),

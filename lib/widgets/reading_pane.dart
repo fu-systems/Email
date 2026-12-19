@@ -18,6 +18,7 @@ import '../screens/mail/compose_launcher.dart';
 import '../services/file_dialogs.dart';
 import '../services/html_sanitizer.dart';
 import '../services/ical_service.dart';
+import '../services/mailto.dart';
 import '../services/mime_converter.dart';
 import '../services/print_service.dart';
 import '../services/sync/graph_pim_sync.dart';
@@ -81,12 +82,12 @@ class _EmptyReadingPane extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.mail_outline,
+            Icon(Icons.mail_outline,
                 size: 64, color: OutlookTheme.dividerColor),
             const SizedBox(height: 16),
             Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: OutlookTheme.fontFamily,
                 fontFamilyFallback: OutlookTheme.fontFamilyFallback,
                 fontSize: 16,
@@ -201,13 +202,13 @@ class _MessageHeader extends StatelessWidget {
                 ),
               ),
               if (message.importance == MessageImportance.high)
-                const Tooltip(
+                Tooltip(
                   message: 'High importance',
                   child: Icon(Icons.priority_high,
                       color: OutlookTheme.flaggedColor, size: 18),
                 ),
               if (message.isFlagged)
-                const Tooltip(
+                Tooltip(
                   message: 'Flagged',
                   child: Icon(Icons.flag,
                       color: OutlookTheme.flaggedColor, size: 18),
@@ -378,14 +379,14 @@ class _InfoBarRow extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       constraints: const BoxConstraints(minHeight: 28),
-      color: const Color(0xFFF2F2F2),
+      color: OutlookTheme.panelBackground,
       child: Row(
         children: [
           Icon(icon, size: 14, color: OutlookTheme.textSecondary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: OutlookTheme.textSecondary)),
           ),
           ...actions,
@@ -559,7 +560,7 @@ class _InviteBarState extends State<_InviteBar> {
           const SizedBox(height: 8),
           if (_response != null)
             Text(_response!,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: OutlookTheme.calendarEventGreen))
           else if (_busy)
             const SizedBox(
@@ -581,7 +582,7 @@ class _InviteBarState extends State<_InviteBar> {
                 if (event.organizer != null) ...[
                   OutlinedButton.icon(
                     onPressed: () => _respond(InviteResponse.accepted),
-                    icon: const Icon(Icons.check,
+                    icon: Icon(Icons.check,
                         size: 14, color: OutlookTheme.calendarEventGreen),
                     label: const Text('Accept'),
                   ),
@@ -592,7 +593,7 @@ class _InviteBarState extends State<_InviteBar> {
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _respond(InviteResponse.declined),
-                    icon: const Icon(Icons.close,
+                    icon: Icon(Icons.close,
                         size: 14, color: OutlookTheme.flaggedColor),
                     label: const Text('Decline'),
                   ),
@@ -766,12 +767,12 @@ class _AttachmentChip extends StatelessWidget {
                           overflow: TextOverflow.ellipsis),
                     ),
                     Text(attachment.sizeFormatted,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10.5, color: OutlookTheme.textMuted)),
                   ],
                 ),
                 const SizedBox(width: 2),
-                const Icon(Icons.arrow_drop_down,
+                Icon(Icons.arrow_drop_down,
                     size: 16, color: OutlookTheme.textMuted),
               ],
             ),
@@ -874,14 +875,8 @@ class _MessageBodyState extends State<_MessageBody> {
     if (url == null || url.isEmpty) return;
     final uri = Uri.tryParse(url);
     if (uri == null) return;
-    if (uri.scheme == 'mailto') {
-      final to = EmailAddress.parseList(Uri.decodeComponent(uri.path));
-      await openNewMessage(
-        context,
-        to: to,
-        subject: uri.queryParameters['subject'] ?? '',
-        body: uri.queryParameters['body'] ?? '',
-      );
+    if (MailtoLink.tryParse(url) case final MailtoLink link) {
+      await openMailto(context, link);
       return;
     }
     if (uri.scheme != 'http' && uri.scheme != 'https') return;
@@ -903,7 +898,7 @@ class _MessageBodyState extends State<_MessageBody> {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('No content downloaded',
+            : Text('No content downloaded',
                 style: TextStyle(
                     color: OutlookTheme.textMuted,
                     fontStyle: FontStyle.italic)),
@@ -920,13 +915,13 @@ class _MessageBodyState extends State<_MessageBody> {
           Container(
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-            color: const Color(0xFFF2F2F2),
+            color: OutlookTheme.panelBackground,
             child: Row(
               children: [
-                const Icon(Icons.image_not_supported_outlined,
+                Icon(Icons.image_not_supported_outlined,
                     size: 14, color: OutlookTheme.textSecondary),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'To help protect your privacy, Look In prevented '
                     'automatic download of some pictures in this message.',
@@ -946,10 +941,12 @@ class _MessageBodyState extends State<_MessageBody> {
             ),
           ),
         Expanded(
-          child: SelectionArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              child: EmailHtmlView(html: sanitized.html, onLinkTap: _onLink),
+          child: Paper(
+            child: SelectionArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: EmailHtmlView(html: sanitized.html, onLinkTap: _onLink),
+              ),
             ),
           ),
         ),

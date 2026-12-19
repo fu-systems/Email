@@ -9,7 +9,7 @@ class PeopleStyles {
   PeopleStyles._();
 
   /// A contact or group name in a list row.
-  static const TextStyle itemName = TextStyle(
+  static TextStyle get itemName => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 13,
@@ -18,7 +18,7 @@ class PeopleStyles {
   );
 
   /// Secondary detail text (job title, company, member count).
-  static const TextStyle secondary = TextStyle(
+  static TextStyle get secondary => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 12,
@@ -26,7 +26,7 @@ class PeopleStyles {
   );
 
   /// Muted detail text (email addresses in lists, field labels).
-  static const TextStyle muted = TextStyle(
+  static TextStyle get muted => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 12,
@@ -34,7 +34,7 @@ class PeopleStyles {
   );
 
   /// Body text in the detail pane.
-  static const TextStyle body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 13,
@@ -43,7 +43,7 @@ class PeopleStyles {
   );
 
   /// Small blue section header ("Email", "Phone", ...).
-  static const TextStyle sectionHeader = TextStyle(
+  static TextStyle get sectionHeader => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 12,
@@ -53,7 +53,7 @@ class PeopleStyles {
   );
 
   /// Inline validation and error messages.
-  static const TextStyle error = TextStyle(
+  static TextStyle get error => TextStyle(
     fontFamily: OutlookTheme.fontFamily,
     fontFamilyFallback: OutlookTheme.fontFamilyFallback,
     fontSize: 12,
@@ -117,7 +117,7 @@ class PeopleSectionHeader extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 20, bottom: 8),
       padding: const EdgeInsets.only(bottom: 4),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Text(label, style: PeopleStyles.sectionHeader),
@@ -161,7 +161,7 @@ class PeopleEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: OutlookTheme.fontFamily,
                 fontFamilyFallback: OutlookTheme.fontFamilyFallback,
                 fontSize: 14,

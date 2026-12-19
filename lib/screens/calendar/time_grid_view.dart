@@ -136,7 +136,7 @@ class _TimeGridViewState extends State<TimeGridView> {
   }
 }
 
-const _gridLineColor = Color(0xFFE1E1E1);
+Color get _gridLineColor => OutlookTheme.calendarGridLine;
 
 /// Column headers ("Mon 9"); today's is highlighted in blue. Click selects
 /// the day, double-click opens it in the Day view.
@@ -156,7 +156,7 @@ class _DayHeaderRow extends StatelessWidget {
     final single = days.length == 1;
     return Container(
       height: 32,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Row(
@@ -212,7 +212,7 @@ class _DayHeader extends StatelessWidget {
                   ? OutlookTheme.hoverColor
                   : null,
           border: Border(
-            left: const BorderSide(color: _gridLineColor),
+            left: BorderSide(color: _gridLineColor),
             top: BorderSide(
               color: isToday ? OutlookTheme.primaryBlue : Colors.transparent,
               width: 3,
@@ -263,7 +263,7 @@ class _AllDayBand extends StatelessWidget {
 
     return Container(
       height: height,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Row(
@@ -331,7 +331,7 @@ class _AllDaySlot extends StatelessWidget {
           openEventEditor(context, initialStart: day, initialAllDay: true),
       onSecondaryTap: (details) => showSlotContextMenu(context,
           details.globalPosition, DateTime(day.year, day.month, day.day, 8)),
-      child: const DecoratedBox(
+      child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(left: BorderSide(color: _gridLineColor)),
         ),
@@ -355,13 +355,13 @@ class _HourGutter extends StatelessWidget {
               height: TimeGridView.hourHeight,
               alignment: Alignment.topRight,
               padding: const EdgeInsets.only(right: 6, top: 2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: _gridLineColor)),
               ),
               child: Text(
                 formatHourLabel(hour),
                 maxLines: 1,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 11, color: OutlookTheme.textSecondary),
               ),
             ),
@@ -492,8 +492,8 @@ class _SlotPainter extends CustomPainter {
 
   static const _workStartHour = 8;
   static const _workEndHour = 17;
-  static const _offHoursColor = Color(0xFFF4F7FB);
-  static const _halfHourColor = Color(0xFFECECEC);
+  static Color get _offHoursColor => OutlookTheme.calendarOffHours;
+  static Color get _halfHourColor => OutlookTheme.calendarHalfHourLine;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -548,7 +548,7 @@ class _NowLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Stack(
+    return Stack(
       children: [
         Positioned(
           left: 0,

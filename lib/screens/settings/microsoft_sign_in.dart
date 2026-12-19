@@ -139,7 +139,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    const small = TextStyle(fontSize: 12.5, color: OutlookTheme.textSecondary);
+    final small = TextStyle(fontSize: 12.5, color: OutlookTheme.textSecondary);
     return OutlookDialog(
       title: 'Microsoft Sign-in Setup',
       width: 580,
@@ -180,7 +180,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
               children: [
                 Icon(_showSteps ? Icons.expand_less : Icons.expand_more,
                     size: 18, color: OutlookTheme.primaryBlue),
-                const Text('How do I create one?',
+                Text('How do I create one?',
                     style: TextStyle(
                         fontSize: 13, color: OutlookTheme.primaryBlue)),
               ],
@@ -222,7 +222,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
             ),
           ],
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Match "Supported account types" in the registration. Use "one '
             'organization" for a registration that only allows accounts in '
             'its own directory.',
@@ -231,7 +231,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12.5, color: OutlookTheme.flaggedColor)),
           ],
         ],
@@ -309,7 +309,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
           InkWell(
             onTap: () => launchUrl(registrationGuideUrl,
                 mode: LaunchMode.externalApplication),
-            child: const Text('Detailed guide with screenshots and admin '
+            child: Text('Detailed guide with screenshots and admin '
                 'consent',
                 style: TextStyle(
                     fontSize: 12.5,
@@ -446,7 +446,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
         if (url != null)
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Browser didn\'t open?',
                     style: TextStyle(
                         fontSize: 12.5, color: OutlookTheme.textSecondary)),
@@ -483,7 +483,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline,
+            Icon(Icons.error_outline,
                 size: 18, color: OutlookTheme.flaggedColor),
             const SizedBox(width: 10),
             Expanded(
@@ -505,7 +505,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
             children: [
               Expanded(
                 child: SelectableText(consentUrl.toString(),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: OutlookTheme.primaryBlue)),
               ),
               IconButton(
@@ -524,7 +524,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
             error?.error == 'invalid_client' ||
             error?.error == 'unauthorized_client') ...[
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Check the app registration: the client ID, the supported account '
             'types, and that http://localhost is a "mobile and desktop" '
             'redirect URI.',

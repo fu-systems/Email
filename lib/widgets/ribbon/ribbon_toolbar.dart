@@ -43,7 +43,7 @@ class RibbonToolbar extends StatelessWidget {
       children: [
         Container(
           height: OutlookTheme.ribbonTabHeight,
-          color: OutlookTheme.primaryBlue,
+          color: OutlookTheme.titleBarBackground,
           child: Row(
             children: [
               if (showFileTab) _FileTab(onTap: onFileTab),

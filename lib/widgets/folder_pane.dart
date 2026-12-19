@@ -90,7 +90,7 @@ class _FolderPaneState extends State<FolderPane> {
                 : state == AccountConnection.online
                     ? 'Loading folders...'
                     : 'Folders will appear once connected.',
-            style: const TextStyle(fontSize: 12, color: OutlookTheme.textMuted),
+            style: TextStyle(fontSize: 12, color: OutlookTheme.textMuted),
           ),
         ),
       ];
@@ -153,7 +153,7 @@ class _SectionHeader extends StatelessWidget {
                 size: 18, color: OutlookTheme.textSecondary),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: OutlookTheme.fontFamily,
                 fontFamilyFallback: OutlookTheme.fontFamilyFallback,
                 fontSize: 13,
@@ -216,14 +216,14 @@ class _AccountHeader extends StatelessWidget {
       case AccountConnection.offline:
         status = Tooltip(
           message: 'Disconnected${error != null ? ': $error' : ''}',
-          child: const Icon(Icons.cloud_off, size: 14, color: OutlookTheme.textMuted),
+          child: Icon(Icons.cloud_off, size: 14, color: OutlookTheme.textMuted),
         );
         break;
       case AccountConnection.authFailed:
       case AccountConnection.error:
         status = Tooltip(
           message: error ?? 'Error',
-          child: const Icon(Icons.error_outline,
+          child: Icon(Icons.error_outline,
               size: 14, color: OutlookTheme.flaggedColor),
         );
         break;
@@ -233,7 +233,7 @@ class _AccountHeader extends StatelessWidget {
         break;
       default:
         status = syncing
-            ? const Icon(Icons.sync, size: 14, color: OutlookTheme.textMuted)
+            ? Icon(Icons.sync, size: 14, color: OutlookTheme.textMuted)
             : null;
     }
 
@@ -252,7 +252,7 @@ class _AccountHeader extends StatelessWidget {
                   message: '${account.displayName} (${account.protocol.label})',
                   child: Text(
                     account.emailAddress,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: OutlookTheme.fontFamily,
                       fontFamilyFallback: OutlookTheme.fontFamilyFallback,
                       fontSize: 13,

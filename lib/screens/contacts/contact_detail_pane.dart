@@ -252,8 +252,8 @@ class _ContactCard extends StatelessWidget {
             ),
         ],
         if (!hasDetails && memberOf.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 28),
+          Padding(
+            padding: const EdgeInsets.only(top: 28),
             child: Text(
               'No contact details yet. Click Edit to add an email address '
               'or phone number.',
@@ -315,8 +315,8 @@ class _GroupCard extends StatelessWidget {
         ],
         const PeopleSectionHeader('Members'),
         if (count == 0)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'This group has no members yet. Click Edit to add some.',
               style: PeopleStyles.muted,

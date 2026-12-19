@@ -22,18 +22,18 @@ class CalendarSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: OutlookTheme.folderPaneDecoration,
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DateNavigator(),
-          Divider(height: 1),
-          _MyCalendars(),
-          Divider(height: 1),
+          const DateNavigator(),
+          const Divider(height: 1),
+          const _MyCalendars(),
+          const Divider(height: 1),
           Padding(
-            padding: EdgeInsets.fromLTRB(12, 10, 12, 4),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
             child: Text('Upcoming', style: OutlookTheme.folderLabelBoldStyle),
           ),
-          Expanded(child: _UpcomingList()),
+          const Expanded(child: _UpcomingList()),
         ],
       ),
     );
@@ -138,7 +138,7 @@ class _DateNavigatorState extends State<DateNavigator> {
                   child: Text(
                     initial,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11, color: OutlookTheme.textMuted),
                   ),
                 ),
@@ -224,8 +224,8 @@ class _UpcomingList extends StatelessWidget {
     final today = dateOnly(now);
     final occurrences = cal.getOccurrencesInRange(now, addDays(today, 7));
     if (occurrences.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.fromLTRB(12, 6, 12, 0),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
         child: Text(
           'No upcoming appointments',
           style: TextStyle(fontSize: 12, color: OutlookTheme.textMuted),
@@ -253,7 +253,7 @@ class _UpcomingList extends StatelessWidget {
                   ? 'Tomorrow'
                   : '${weekdayName(day.weekday)}, '
                       '${monthName(day.month).substring(0, 3)} ${day.day}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: OutlookTheme.textSecondary,
@@ -324,7 +324,7 @@ class _UpcomingItem extends StatelessWidget {
                       displayTitle(event),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12.5, color: OutlookTheme.textPrimary),
                     ),
                     if (location.isNotEmpty)
@@ -358,8 +358,8 @@ class _MyCalendars extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 8, bottom: 2),
+          Padding(
+            padding: const EdgeInsets.only(left: 8, bottom: 2),
             child: Text('My Calendars', style: OutlookTheme.folderLabelBoldStyle),
           ),
           for (final c in cal.calendars) ...[
@@ -392,7 +392,7 @@ class _MyCalendars extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 32, bottom: 4),
                 child: Tooltip(
                   message: cal.calendarError(c.id!)!,
-                  child: const Text(
+                  child: Text(
                     'Not synced (hover for details)',
                     style: TextStyle(
                       fontSize: 11,

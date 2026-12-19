@@ -35,7 +35,7 @@ class OutlookDialog extends StatelessWidget {
               Container(
                 height: 36,
                 padding: const EdgeInsets.only(left: 16, right: 6),
-                color: OutlookTheme.primaryBlue,
+                color: OutlookTheme.titleBarBackground,
                 child: Row(
                   children: [
                     Expanded(
@@ -221,7 +221,7 @@ Future<T?> showContextMenu<T>(
           if (a.shortcut != null) ...[
             const SizedBox(width: 24),
             Text(a.shortcut!,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 11, color: OutlookTheme.textMuted)),
           ],
         ],
@@ -235,7 +235,7 @@ Future<T?> showContextMenu<T>(
       Offset.zero & overlay.size,
     ),
     items: items,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       side: BorderSide(color: OutlookTheme.dividerColor),
     ),
     elevation: 4,

@@ -146,7 +146,7 @@ class _AddressBookDialogState extends State<AddressBookDialog> {
               border: Border.all(color: OutlookTheme.dividerColor),
             ),
             child: entries.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No contacts. Add people in the People view.',
                       style: TextStyle(color: OutlookTheme.textMuted),
@@ -184,7 +184,7 @@ class _AddressBookDialogState extends State<AddressBookDialog> {
                               Expanded(
                                 flex: 4,
                                 child: Text(e.detail,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 12,
                                         color: OutlookTheme.textSecondary),
                                     overflow: TextOverflow.ellipsis),

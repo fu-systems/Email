@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/email_message.dart';
+import '../../services/mailto.dart';
 import 'compose_screen.dart';
 
 /// Opens a new message window, optionally pre-filled.
@@ -11,6 +12,7 @@ Future<void> openNewMessage(
   BuildContext context, {
   List<EmailAddress> to = const [],
   List<EmailAddress> cc = const [],
+  List<EmailAddress> bcc = const [],
   String subject = '',
   String body = '',
   List<Attachment> attachments = const [],
@@ -21,6 +23,7 @@ Future<void> openNewMessage(
         mode: ComposeMode.newMessage,
         initialTo: to,
         initialCc: cc,
+        initialBcc: bcc,
         initialSubject: subject,
         initialBody: body,
         initialAttachments: attachments,
@@ -28,6 +31,17 @@ Future<void> openNewMessage(
     ),
   );
 }
+
+/// Opens a new message for a `mailto:` [link].
+Future<void> openMailto(BuildContext context, MailtoLink link) =>
+    openNewMessage(
+      context,
+      to: link.to,
+      cc: link.cc,
+      bcc: link.bcc,
+      subject: link.subject,
+      body: link.body,
+    );
 
 /// Opens a reply (or reply-all) to [message].
 Future<void> openReply(

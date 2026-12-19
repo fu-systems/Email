@@ -375,7 +375,7 @@ class _ContactEditorDialogState extends State<ContactEditorDialog> {
               ? const SizedBox.shrink()
               : Row(
                   children: [
-                    const Icon(Icons.error_outline,
+                    Icon(Icons.error_outline,
                         size: 16, color: OutlookTheme.flaggedColor),
                     const SizedBox(width: 6),
                     Expanded(child: Text(_message!, style: PeopleStyles.error)),

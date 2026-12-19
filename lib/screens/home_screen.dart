@@ -11,7 +11,9 @@ import '../providers/calendar_provider.dart';
 import '../providers/contacts_provider.dart';
 import '../providers/mail_provider.dart';
 import '../providers/navigation_provider.dart';
+import '../services/desktop_links.dart';
 import '../services/ical_service.dart';
+import '../services/mailto.dart';
 import '../services/print_service.dart';
 import '../theme/outlook_theme.dart';
 import '../widgets/common.dart';
@@ -38,6 +40,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _searchFocus = FocusNode(debugLabel: 'mail search');
   final _rootFocus = FocusNode(debugLabel: 'home');
+  DesktopLinks? _links;
 
   @override
   void initState() {
@@ -49,11 +52,25 @@ class _HomeScreenState extends State<HomeScreen> {
         showStatusMessage(context,
             '$problem Check File > Options > Security.', isError: true);
       }
+      _links = context.read<DesktopLinks?>()?..addListener(_openLinks);
+      _openLinks();
     });
+  }
+
+  /// Opens a message for each mailto: link from the desktop.
+  void _openLinks() {
+    final links = _links;
+    if (links == null || !mounted) return;
+    for (final link in links.take()) {
+      if (MailtoLink.tryParse(link) case final MailtoLink mailto) {
+        openMailto(context, mailto);
+      }
+    }
   }
 
   @override
   void dispose() {
+    _links?.removeListener(_openLinks);
     _searchFocus.dispose();
     _rootFocus.dispose();
     super.dispose();
@@ -952,7 +969,7 @@ class _StandaloneMessage extends StatelessWidget {
             children: [
               Container(
                 height: 30,
-                color: OutlookTheme.primaryBlue,
+                color: OutlookTheme.titleBarBackground,
                 padding: const EdgeInsets.only(left: 12, right: 4),
                 child: Row(
                   children: [
@@ -1010,7 +1027,7 @@ class _TitleBar extends StatelessWidget {
     }
     return Container(
       height: 30,
-      color: OutlookTheme.primaryBlue,
+      color: OutlookTheme.titleBarBackground,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [

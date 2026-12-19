@@ -190,7 +190,7 @@ class _ContactGroupEditorDialogState extends State<ContactGroupEditorDialog> {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Text('Members', style: PeopleStyles.sectionHeader),
+              Text('Members', style: PeopleStyles.sectionHeader),
               const Spacer(),
               Text('$_memberCount selected', style: PeopleStyles.muted),
             ],
@@ -370,7 +370,7 @@ class _AddressChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.alternate_email,
+          Icon(Icons.alternate_email,
               size: 13, color: OutlookTheme.textSecondary),
           const SizedBox(width: 4),
           Text(address, style: const TextStyle(fontSize: 12)),

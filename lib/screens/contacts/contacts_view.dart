@@ -101,8 +101,8 @@ class _PeopleNavigationPane extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(top: 10),
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(6, 0, 12, 6),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 0, 12, 6),
                   child: Row(
                     children: [
                       Icon(
@@ -110,7 +110,7 @@ class _PeopleNavigationPane extends StatelessWidget {
                         size: 18,
                         color: OutlookTheme.textSecondary,
                       ),
-                      SizedBox(width: 2),
+                      const SizedBox(width: 2),
                       Text(
                         'My Contacts',
                         style: OutlookTheme.folderLabelBoldStyle,
@@ -202,10 +202,10 @@ class _PeopleNavigationPane extends StatelessWidget {
   }
 }
 
-final _compactButton = OutlinedButton.styleFrom(
+ButtonStyle get _compactButton => OutlinedButton.styleFrom(
   minimumSize: const Size(0, 32),
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-  backgroundColor: Colors.white,
+  backgroundColor: OutlookTheme.surface,
 );
 
 /// A folder-style entry in the navigation pane.
@@ -282,7 +282,7 @@ class _NavigationEntryState extends State<_NavigationEntry> {
               if (widget.problem case final String problem)
                 Tooltip(
                   message: problem,
-                  child: const Icon(
+                  child: Icon(
                     Icons.sync_problem,
                     size: 14,
                     color: OutlookTheme.flaggedColor,

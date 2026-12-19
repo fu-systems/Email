@@ -316,6 +316,23 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('Esc in the message body closes the window too',
+      (tester) async {
+    await open(tester, const ComposeScreen());
+    await tester.tap(find.byType(QuillEditor));
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<EditorState>(find.byType(QuillRawEditor)).widget.config
+          .focusNode.hasFocus,
+      isTrue,
+    );
+
+    // Nothing was changed, so it closes without asking.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(ComposeScreen), findsNothing);
+  });
+
   group('sending later', () {
     Future<void> writeMessage(WidgetTester tester, String subject) async {
       await tester.enterText(find.byType(TextField).first, 'bob@example.com');

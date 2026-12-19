@@ -4,10 +4,16 @@ Version=1.0
 Name=Look In
 GenericName=Email Client
 Comment=Read and send email, manage your calendar and contacts
-Exec=look_in
-Icon=mail-client
+Exec=look_in %u
+Icon=systems.fu.look_in
 Terminal=false
-Categories=Network;Email;Calendar;ContactManagement;Office;
-Keywords=email;mail;imap;pop3;smtp;calendar;contacts;outlook;
+Categories=Office;Email;Calendar;ContactManagement;
+Keywords=email;mail;imap;pop3;smtp;calendar;contacts;outlook;exchange;microsoft;
+MimeType=x-scheme-handler/mailto;
 StartupWMClass=systems.fu.look_in
 StartupNotify=true
+Actions=new-message;
+
+[Desktop Action new-message]
+Name=New Message
+Exec=look_in mailto:

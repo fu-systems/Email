@@ -15,6 +15,8 @@ class EmailHtmlView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Bodies are on white paper in both themes (see Paper).
+    const colors = OutlookPalette.light;
     return Html(
       data: html,
       extensions: const [TableHtmlExtension()],
@@ -25,16 +27,16 @@ class EmailHtmlView extends StatelessWidget {
           padding: HtmlPaddings.zero,
           fontFamily: OutlookTheme.fontFamily,
           fontSize: FontSize(14),
-          color: OutlookTheme.textPrimary,
+          color: colors.textPrimary,
           lineHeight: const LineHeight(1.45),
         ),
-        'a': Style(color: OutlookTheme.textLink),
+        'a': Style(color: colors.textLink),
         'blockquote': Style(
           margin: Margins.only(left: 4),
           padding: HtmlPaddings.only(left: 10),
-          border: const Border(
-              left: BorderSide(color: OutlookTheme.dividerColor, width: 2)),
-          color: OutlookTheme.textSecondary,
+          border: Border(
+              left: BorderSide(color: colors.dividerColor, width: 2)),
+          color: colors.textSecondary,
         ),
         'img': Style(width: Width.auto()),
         // flutter_html ignores the cellpadding attribute.

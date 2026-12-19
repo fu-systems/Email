@@ -164,14 +164,14 @@ class _SignInProblems extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFF4CE),
-              border: Border(bottom: BorderSide(color: Color(0xFFE8D48A))),
+            decoration: BoxDecoration(
+              color: OutlookTheme.infoBarBackground,
+              border: Border(bottom: BorderSide(color: OutlookTheme.infoBarBorder)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.warning_amber_rounded,
-                    size: 16, color: Color(0xFF8A6D00)),
+                Icon(Icons.warning_amber_rounded,
+                    size: 16, color: OutlookTheme.infoBarIcon),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

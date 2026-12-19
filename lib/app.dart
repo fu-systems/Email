@@ -4,6 +4,7 @@ import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations
 import 'package:provider/provider.dart';
 
 import 'theme/outlook_theme.dart';
+import 'theme/theme_controller.dart';
 import 'providers/mail_provider.dart';
 import 'providers/calendar_provider.dart';
 import 'providers/contacts_provider.dart';
@@ -12,6 +13,7 @@ import 'providers/account_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings/account_setup_screen.dart';
 import 'services/data_store.dart';
+import 'services/desktop_links.dart';
 import 'services/notification_service.dart';
 import 'services/sync/graph_pim_sync.dart';
 
@@ -37,7 +39,9 @@ class LookInApp extends StatelessWidget {
           ),
           dispose: (_, service) => service.close(),
         ),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
+        ChangeNotifierProvider(create: (_) => DesktopLinks()..start()),
         ChangeNotifierProvider(create: (_) => AccountProvider()),
         ChangeNotifierProvider(create: (_) => GraphPimSync()),
         ChangeNotifierProvider(
@@ -57,15 +61,20 @@ class LookInApp extends StatelessWidget {
               ContactsProvider(pim: context.read<GraphPimSync>()),
         ),
       ],
-      child: MaterialApp(
-        title: 'Look In',
-        debugShowCheckedModeBanner: false,
-        theme: OutlookTheme.themeData,
-        localizationsDelegates: appLocalizationsDelegates,
-        home: const _AppRoot(),
-        routes: {
-          '/account-setup': (context) => const AccountSetupScreen(),
-        },
+      child: Builder(
+        builder: (context) => ThemeSwitcher(
+          controller: context.read<ThemeController>(),
+          builder: (_) => MaterialApp(
+            title: 'Look In',
+            debugShowCheckedModeBanner: false,
+            theme: OutlookTheme.themeData,
+            localizationsDelegates: appLocalizationsDelegates,
+            home: const _AppRoot(),
+            routes: {
+              '/account-setup': (context) => const AccountSetupScreen(),
+            },
+          ),
+        ),
       ),
     );
   }
@@ -106,11 +115,11 @@ class StartupErrorApp extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.error_outline,
                         color: OutlookTheme.flaggedColor, size: 28),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Text('Look In could not start',
                         style: OutlookTheme.readingPaneSubject),
                   ],
@@ -126,7 +135,7 @@ class StartupErrorApp extends StatelessWidget {
                 const SizedBox(height: 12),
                 SelectableText(
                   '$error',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 12,
                       color: OutlookTheme.textSecondary),

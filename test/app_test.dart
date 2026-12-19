@@ -7,6 +7,8 @@ import 'package:look_in/models/email_account.dart';
 import 'package:look_in/models/email_message.dart';
 import 'package:look_in/models/folder.dart';
 import 'package:look_in/services/data_store.dart';
+import 'package:look_in/theme/outlook_theme.dart';
+import 'package:look_in/theme/theme_controller.dart';
 
 /// Whole-app smoke tests with an offline account and cached mail.
 void main() {
@@ -156,5 +158,71 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     expect(find.text('People - Look In'), findsOneWidget);
+  });
+
+  group('Office Theme', () {
+    tearDown(() => OutlookTheme.palette = OutlookPalette.light);
+
+    Color paperColor(WidgetTester tester) => tester
+        .widget<ColoredBox>(find.descendant(
+            of: find.byType(Paper), matching: find.byType(ColoredBox)))
+        .color;
+
+    testWidgets('follows the desktop, keeping the open message',
+        (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester);
+      expect(OutlookTheme.isDark, isTrue);
+      await tester.tap(find.text('Budget spreadsheet').first,
+          kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      final body = tester.element(find.descendant(
+          of: find.byType(Paper), matching: find.byType(SelectionArea)));
+      expect(Theme.of(body).brightness, Brightness.light,
+          reason: 'the message body stays on white paper');
+      expect(paperColor(tester), Colors.white);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.dark,
+      );
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(OutlookTheme.isDark, isFalse);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.light,
+      );
+      expect(find.byType(Paper), findsOneWidget,
+          reason: 'switching rebuilds in place: the message stays open');
+    });
+
+    testWidgets('Dark Gray is chosen in Options and remembered',
+        (tester) async {
+      store.setString(ThemeController.settingKey, 'darkGray');
+      await pumpApp(tester);
+      expect(OutlookTheme.isDark, isTrue);
+
+      // Every module draws in the dark theme.
+      for (final key in [LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3]) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(key);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      await tester.tap(find.text('FILE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('officeTheme')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('White').last);
+      await tester.pumpAndSettle();
+      expect(OutlookTheme.isDark, isFalse);
+      expect(store.getString(ThemeController.settingKey), 'white');
+    });
   });
 }

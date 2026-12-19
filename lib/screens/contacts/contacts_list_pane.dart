@@ -131,7 +131,7 @@ class _ContactsListPaneState extends State<ContactsListPane> {
   Widget _buildSearchBox(ContactsProvider provider) {
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: TextField(
@@ -329,7 +329,7 @@ class _PeopleListTileState extends State<_PeopleListTile> {
                     : Colors.transparent,
                 width: 3,
               ),
-              bottom: const BorderSide(color: Color(0xFFEDEDED)),
+              bottom: BorderSide(color: OutlookTheme.listDivider),
             ),
           ),
           child: widget.child,

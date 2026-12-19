@@ -554,7 +554,7 @@ class _EventEditorDialogState extends State<EventEditorDialog> {
 
   List<Widget> _buildRecurrence() {
     if (_isServerOccurrence) {
-      return const [
+      return [
         FormRow(
           label: 'Repeat',
           child: Text(
@@ -630,7 +630,7 @@ class _EventEditorDialogState extends State<EventEditorDialog> {
             key: EventEditorDialog.attendeesFieldKey,
             controller: _attendees,
             style: _fieldStyle,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Separate e-mail addresses with semicolons',
               hintStyle: TextStyle(fontSize: 12, color: OutlookTheme.textMuted),
             ),

@@ -161,7 +161,7 @@ class _SearchBoxState extends State<_SearchBox> {
                   style: const TextStyle(fontSize: 12.5),
                   decoration: InputDecoration(
                     hintText: 'Search $scopeLabel (Ctrl+E)',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                         fontSize: 12.5, color: OutlookTheme.textMuted),
                     suffixIcon: mail.isSearching
                         ? IconButton(
@@ -192,8 +192,8 @@ class _SearchBoxState extends State<_SearchBox> {
                   child: Text(s.label, style: const TextStyle(fontSize: 12.5)),
                 ),
             ],
-            child: const Padding(
-              padding: EdgeInsets.all(4),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
               child: Icon(Icons.arrow_drop_down,
                   size: 18, color: OutlookTheme.textSecondary),
             ),
@@ -237,7 +237,7 @@ class _ListHeader extends StatelessWidget {
               mail.isSearchingServer
                   ? 'Searching the server...'
                   : '$count results',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12.5, color: OutlookTheme.textSecondary),
             ),
             const Spacer(),
@@ -266,9 +266,9 @@ class _ListHeader extends StatelessWidget {
               child: Row(
                 children: [
                   Text('By ${mail.sort.label}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: OutlookTheme.textSecondary)),
-                  const Icon(Icons.arrow_drop_down,
+                  Icon(Icons.arrow_drop_down,
                       size: 16, color: OutlookTheme.textSecondary),
                 ],
               ),
@@ -302,7 +302,7 @@ class _GroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: OutlookTheme.textSecondary,
@@ -326,16 +326,16 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text('Loading messages...',
                 style: TextStyle(color: OutlookTheme.textMuted, fontSize: 13)),
           ],
@@ -350,7 +350,7 @@ class _EmptyState extends StatelessWidget {
             isSearching
                 ? 'We didn\'t find anything.'
                 : 'We didn\'t find anything to show here.',
-            style: const TextStyle(color: OutlookTheme.textMuted, fontSize: 13),
+            style: TextStyle(color: OutlookTheme.textMuted, fontSize: 13),
           ),
           if (isSearching)
             TextButton(
@@ -465,7 +465,7 @@ class _MessageListItemState extends State<MessageListItem> {
             color: isUnread ? OutlookTheme.unreadIndicator : Colors.transparent,
             width: 3,
           ),
-          bottom: const BorderSide(color: Color(0xFFEAEAEA)),
+          bottom: BorderSide(color: OutlookTheme.listDivider),
         ),
       ),
       child: Row(
@@ -490,8 +490,8 @@ class _MessageListItemState extends State<MessageListItem> {
                       ),
                     ),
                     if (msg.hasAttachments)
-                      const Padding(
-                        padding: EdgeInsets.only(left: 4),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
                         child: Icon(Icons.attach_file,
                             size: 13, color: OutlookTheme.textMuted),
                       ),
@@ -501,25 +501,25 @@ class _MessageListItemState extends State<MessageListItem> {
                 Row(
                   children: [
                     if (msg.isAnswered)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 3),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 3),
                         child: Icon(Icons.reply,
                             size: 13, color: OutlookTheme.textMuted),
                       ),
                     if (msg.importance == MessageImportance.high)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 2),
                         child: Icon(Icons.priority_high,
                             size: 13, color: OutlookTheme.flaggedColor),
                       ),
                     if (msg.importance == MessageImportance.low)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 2),
                         child: Icon(Icons.arrow_downward,
                             size: 13, color: OutlookTheme.textMuted),
                       ),
                     if (isDraft && !isOutbox)
-                      const Text('[Draft] ',
+                      Text('[Draft] ',
                           style: TextStyle(
                               fontSize: 12.5, color: OutlookTheme.draftColor)),
                     Expanded(
@@ -615,11 +615,11 @@ class _MessageListItemState extends State<MessageListItem> {
         elevation: 4,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          color: Colors.white,
+          color: OutlookTheme.surface,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.mail, size: 16, color: OutlookTheme.primaryBlue),
+              Icon(Icons.mail, size: 16, color: OutlookTheme.primaryBlue),
               const SizedBox(width: 6),
               Text(
                 selected && context.read<MailProvider>().selectedIds.length > 1
@@ -763,7 +763,7 @@ class MessageWindow extends StatelessWidget {
             children: [
               Container(
                 height: 30,
-                color: OutlookTheme.primaryBlue,
+                color: OutlookTheme.titleBarBackground,
                 padding: const EdgeInsets.only(left: 12, right: 4),
                 child: Row(
                   children: [

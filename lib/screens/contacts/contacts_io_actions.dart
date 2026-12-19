@@ -165,19 +165,19 @@ class _ExportFormatDialog extends StatelessWidget {
           child: const Text('Cancel'),
         ),
       ],
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Choose a file type to export to:', style: PeopleStyles.body),
-          SizedBox(height: 12),
-          _FormatOption(
+          const SizedBox(height: 12),
+          const _FormatOption(
             format: ContactsFileFormat.csv,
             icon: Icons.table_chart_outlined,
             title: 'Comma Separated Values (Outlook CSV)',
             description: 'Opens in Outlook, Excel and most email programs.',
           ),
-          SizedBox(height: 8),
-          _FormatOption(
+          const SizedBox(height: 8),
+          const _FormatOption(
             format: ContactsFileFormat.vCard,
             icon: Icons.contact_mail_outlined,
             title: 'vCard (.vcf)',
@@ -221,7 +221,7 @@ class _FormatOptionState extends State<_FormatOption> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: _hovered ? OutlookTheme.hoverColor : Colors.white,
+            color: _hovered ? OutlookTheme.hoverColor : OutlookTheme.surface,
             borderRadius: BorderRadius.circular(2),
             border: Border.all(
               color: _hovered

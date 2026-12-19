@@ -476,7 +476,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
         children: [
           Container(
             height: 30,
-            color: OutlookTheme.primaryBlue,
+            color: OutlookTheme.titleBarBackground,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
@@ -516,7 +516,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
                   // A Material (not a colored box) so list tiles and ink
                   // splashes paint on the card.
                   child: Material(
-                    color: Colors.white,
+                    color: OutlookTheme.surface,
                     child: _isEditMode ? _buildEditPage() : _buildWizard(),
                   ),
                 ),
@@ -552,7 +552,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
               if (_testError != null && _currentStep < 3)
                 Expanded(
                   child: Text(_testError!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: OutlookTheme.flaggedColor)),
                 )
               else
@@ -600,7 +600,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
                 _optionFields(),
                 const SizedBox(height: 20),
                 _sectionTitle('Signature'),
-                const Text(
+                Text(
                   'Added to new messages, replies and forwards from this account.',
                   style: TextStyle(fontSize: 12, color: OutlookTheme.textSecondary),
                 ),
@@ -642,7 +642,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
   Widget _sectionTitle(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: OutlookTheme.primaryBlue)),
@@ -678,7 +678,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
         Text(widget.isFirstRun ? 'Set up your email' : 'Add an email account',
             style: OutlookTheme.readingPaneSubject),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Enter your name and email address. Look In looks up the server '
           'settings for you.',
           style: TextStyle(fontSize: 13, color: OutlookTheme.textSecondary),
@@ -749,7 +749,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
               : 'For app registrations without Microsoft Graph permissions. '
                     'Outlook.com and Microsoft 365 use '
                     'outlook.office365.com for both servers.',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             color: OutlookTheme.textSecondary,
           ),
@@ -916,7 +916,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
             onSubmitted: (_) => _isEditMode ? null : _nextStep(),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Your password is stored encrypted on this computer.',
             style: TextStyle(fontSize: 11.5, color: OutlookTheme.textMuted),
           ),
@@ -928,10 +928,10 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_useOAuth) ...[
-          const Text('Sign in to your Microsoft account',
+          Text('Sign in to your Microsoft account',
               style: OutlookTheme.readingPaneSubject),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Look In opens your web browser so you can sign in with Microsoft. '
             'Your password is never shown to Look In; it keeps only a sign-in '
             'token, stored encrypted on this computer.',
@@ -1011,7 +1011,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
           Text(
             'App registration: ${_oauthRegistration?.clientId ?? 'unknown'}'
             '${_oauthRegistration == null ? '' : ' (${_oauthRegistration!.tenant})'}',
-            style: const TextStyle(fontSize: 11.5, color: OutlookTheme.textMuted),
+            style: TextStyle(fontSize: 11.5, color: OutlookTheme.textMuted),
           ),
         ],
       ],
@@ -1077,7 +1077,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
       );
     }
     if (_testSuccess) {
-      return const _Banner(
+      return _Banner(
         icon: Icons.check_circle,
         color: OutlookTheme.calendarEventGreen,
         text: 'Congratulations! All tests completed successfully.',
@@ -1097,9 +1097,9 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Test Account Settings', style: OutlookTheme.readingPaneSubject),
+        Text('Test Account Settings', style: OutlookTheme.readingPaneSubject),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Look In logs in to the incoming server and connects to the outgoing '
           'server to make sure the settings work.',
           style: TextStyle(fontSize: 13, color: OutlookTheme.textSecondary),
@@ -1128,8 +1128,8 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
             label: const Text('Test Again'),
           ),
         if (_testError != null && !_isTesting)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
             child: Text(
               'You can go back to correct the settings, or add the account '
               'anyway (for example, when you are offline right now).',
@@ -1149,7 +1149,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
           SizedBox(
             width: 90,
             child: Text('$label:',
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: OutlookTheme.textSecondary)),
@@ -1164,13 +1164,11 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
 class _Banner extends StatelessWidget {
   final IconData icon;
   final String text;
-  final Color color;
+  final Color? _color;
 
-  const _Banner({
-    required this.icon,
-    required this.text,
-    this.color = OutlookTheme.primaryBlue,
-  });
+  const _Banner({required this.icon, required this.text, this._color});
+
+  Color get color => _color ?? OutlookTheme.primaryBlue;
 
   @override
   Widget build(BuildContext context) {
@@ -1210,8 +1208,8 @@ class _StepIndicator extends StatelessWidget {
       child: Row(
         children: List.generate(_steps.length * 2 - 1, (i) {
           if (i.isOdd) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Icon(Icons.chevron_right,
                   size: 16, color: OutlookTheme.textMuted),
             );

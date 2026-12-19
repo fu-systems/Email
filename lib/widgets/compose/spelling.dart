@@ -596,7 +596,7 @@ class _SpellingDialogState extends State<_SpellingDialog> {
   @override
   Widget build(BuildContext context) {
     final box = BoxDecoration(
-      color: Colors.white,
+      color: OutlookTheme.surface,
       border: Border.all(color: OutlookTheme.dividerColor),
     );
     return CallbackShortcuts(
@@ -630,7 +630,7 @@ class _SpellingDialogState extends State<_SpellingDialog> {
                     child: SingleChildScrollView(
                       child: Text.rich(
                         _context(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: OutlookTheme.textPrimary,
                         ),
@@ -662,8 +662,8 @@ class _SpellingDialogState extends State<_SpellingDialog> {
                         height: 110,
                         decoration: box,
                         child: _suggestions.isEmpty
-                            ? const Padding(
-                                padding: EdgeInsets.all(8),
+                            ? Padding(
+                                padding: const EdgeInsets.all(8),
                                 child: Text(
                                   '(No Spelling Suggestions)',
                                   style: TextStyle(

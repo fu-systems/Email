@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../theme/outlook_theme.dart';
@@ -107,6 +108,20 @@ class RichBodyEditor extends StatelessWidget {
         customShortcuts: {
           for (final key in shortcuts.keys) key: _CallbackIntent(key),
         },
+        // The editor's own Esc (hide its menu) wins over customShortcuts,
+        // so Esc is taken before the editor's shortcuts see it.
+        // ignore: experimental_member_use
+        onKeyPressed: (event, _) {
+          const escape = SingleActivator(LogicalKeyboardKey.escape);
+          final onEscape = shortcuts[escape];
+          if (onEscape == null ||
+              event is! KeyDownEvent ||
+              !escape.accepts(event, HardwareKeyboard.instance)) {
+            return null;
+          }
+          onEscape();
+          return KeyEventResult.handled;
+        },
         customActions: {
           _CallbackIntent: CallbackAction<_CallbackIntent>(
               onInvoke: (intent) => shortcuts[intent.activator]?.call()),
@@ -165,7 +180,7 @@ class ImageEmbedBuilder extends EmbedBuilder {
           height: 72,
           color: const Color(0xFFF2F2F2),
           alignment: Alignment.center,
-          child: const Icon(Icons.image_outlined,
+          child: Icon(Icons.image_outlined,
               color: OutlookTheme.textMuted, size: 28),
         ),
       );

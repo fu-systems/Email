@@ -123,7 +123,7 @@ class _CalendarHeader extends StatelessWidget {
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Row(

@@ -489,7 +489,7 @@ class _Picker<T> extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.only(left: 6),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: OutlookTheme.surface,
             border: Border.all(color: OutlookTheme.dividerColor),
           ),
           child: Row(
@@ -504,7 +504,7 @@ class _Picker<T> extends StatelessWidget {
                             ? OutlookTheme.textPrimary
                             : OutlookTheme.textMuted)),
               ),
-              const Icon(Icons.arrow_drop_down,
+              Icon(Icons.arrow_drop_down,
                   size: 16, color: OutlookTheme.textSecondary),
             ],
           ),

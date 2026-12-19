@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Look In: an envelope on an Office-blue tile, with a lens looking in. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A7BD0"/>
+      <stop offset="1" stop-color="#1E3F73"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5AB0F0"/>
+      <stop offset="1" stop-color="#0072C6"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="10" width="112" height="112" rx="22" fill="#000000" opacity="0.18"/>
+  <rect x="8" y="6" width="112" height="112" rx="22" fill="url(#tile)"/>
+  <rect x="22" y="34" width="74" height="54" rx="7" fill="#FFFFFF"/>
+  <path d="M26 39 L59 64 L92 39" fill="none" stroke="#2B579A" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="80" r="19" fill="url(#lens)" stroke="#FFFFFF" stroke-width="7"/>
+  <path d="M78 72 A 11 11 0 0 1 90 69" fill="none" stroke="#FFFFFF" stroke-width="3.5"
+        stroke-linecap="round" opacity="0.8"/>
+  <path d="M100 94 L110 104" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+</svg>

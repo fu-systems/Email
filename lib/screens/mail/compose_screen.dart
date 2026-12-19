@@ -48,6 +48,7 @@ class ComposeScreen extends StatefulWidget {
   final EmailMessage? original;
   final List<EmailAddress> initialTo;
   final List<EmailAddress> initialCc;
+  final List<EmailAddress> initialBcc;
   final String initialSubject;
   final String initialBody;
   final List<Attachment> initialAttachments;
@@ -62,6 +63,7 @@ class ComposeScreen extends StatefulWidget {
     this.original,
     this.initialTo = const [],
     this.initialCc = const [],
+    this.initialBcc = const [],
     this.initialSubject = '',
     this.initialBody = '',
     this.initialAttachments = const [],
@@ -240,6 +242,8 @@ class _ComposeScreenState extends State<ComposeScreen> {
       case ComposeMode.newMessage:
         _toController.text = _joinAddresses(widget.initialTo);
         _ccController.text = _joinAddresses(widget.initialCc);
+        _bccController.text = _joinAddresses(widget.initialBcc);
+        _showBcc = widget.initialBcc.isNotEmpty;
         _subjectController.text = widget.initialSubject;
         _attachments.addAll(widget.initialAttachments);
         if (widget.initialBody.isNotEmpty) {
@@ -1574,6 +1578,16 @@ class _ComposeScreenState extends State<ComposeScreen> {
     _importance = _importance == value ? MessageImportance.normal : value;
   });
 
+  /// Esc in the body closes its context menu, or else the window.
+  void _escapeInBody() {
+    final overlay = _editorKey.currentState?.selectionOverlay;
+    if (overlay?.toolbar != null) {
+      overlay!.hideToolbar();
+      return;
+    }
+    _requestClose();
+  }
+
   Widget _plainBody() => Padding(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
     child: TextField(
@@ -1592,12 +1606,12 @@ class _ComposeScreenState extends State<ComposeScreen> {
       expands: true,
       keyboardType: TextInputType.multiline,
       textAlignVertical: TextAlignVertical.top,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: OutlookTheme.fontFamily,
         fontFamilyFallback: OutlookTheme.fontFamilyFallback,
         fontSize: 14,
         height: 1.45,
-        color: OutlookTheme.textPrimary,
+        color: OutlookPalette.light.textPrimary,
       ),
       decoration: const InputDecoration(
         border: InputBorder.none,
@@ -1637,6 +1651,9 @@ class _ComposeScreenState extends State<ComposeScreen> {
                   const SingleActivator(LogicalKeyboardKey.f7): _checkSpelling,
                   const SingleActivator(LogicalKeyboardKey.keyK, control: true):
                       _insertLink,
+                  // The editor would only hide its menu with Esc.
+                  const SingleActivator(LogicalKeyboardKey.escape):
+                      _escapeInBody,
                   const SingleActivator(
                     LogicalKeyboardKey.enter,
                     control: true,
@@ -1795,7 +1812,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   );
 
   Widget _messageArea(List<EmailAccount> accounts) => Container(
-    color: Colors.white,
+    color: OutlookTheme.surface,
     child: Column(
       children: [
         _HeaderFields(
@@ -1819,7 +1836,10 @@ class _ComposeScreenState extends State<ComposeScreen> {
             attachments: _visibleAttachments,
             onRemove: (a) => setState(() => _attachments.remove(a)),
           ),
-        Expanded(key: _bodyAreaKey, child: _html ? _richBody() : _plainBody()),
+        Expanded(
+          key: _bodyAreaKey,
+          child: Paper(child: _html ? _richBody() : _plainBody()),
+        ),
       ],
     ),
   );
@@ -1842,18 +1862,18 @@ class _DropHint extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.attach_file,
             size: 36,
             color: OutlookTheme.lightBlue,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Drop files here to attach them',
             style: TextStyle(fontSize: 16, color: OutlookTheme.textPrimary),
           ),
           if (pictures)
-            const Text(
+            Text(
               'Pictures dropped on the message go in the message',
               style: TextStyle(color: OutlookTheme.textSecondary),
             ),
@@ -2013,17 +2033,19 @@ class _QuotedOriginal extends StatelessWidget {
   Widget build(BuildContext context) {
     // Shown without remote pictures; they are still sent.
     final display = sanitizeEmailHtml(html, allowRemoteImages: false).html;
+    // Part of the message body, so on paper in both themes.
+    const colors = OutlookPalette.light;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           height: 28,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: const BoxDecoration(
-            color: OutlookTheme.folderPaneBackground,
+          decoration: BoxDecoration(
+            color: colors.folderPaneBackground,
             border: Border(
-              top: BorderSide(color: OutlookTheme.dividerColor),
-              bottom: BorderSide(color: OutlookTheme.dividerColor),
+              top: BorderSide(color: colors.dividerColor),
+              bottom: BorderSide(color: colors.dividerColor),
             ),
           ),
           child: Row(
@@ -2036,14 +2058,14 @@ class _QuotedOriginal extends StatelessWidget {
                     Icon(
                       expanded ? Icons.expand_more : Icons.chevron_right,
                       size: 16,
-                      color: OutlookTheme.textSecondary,
+                      color: colors.textSecondary,
                     ),
                     const SizedBox(width: 4),
-                    const Text(
+                    Text(
                       'Original message',
                       style: TextStyle(
                         fontSize: 12,
-                        color: OutlookTheme.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -2085,7 +2107,7 @@ class _TitleStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 30,
-      color: OutlookTheme.primaryBlue,
+      color: OutlookTheme.titleBarBackground,
       padding: const EdgeInsets.only(left: 12, right: 4),
       child: Row(
         children: [
@@ -2124,8 +2146,8 @@ class _InfoBar extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isError ? const Color(0xFFFDE7E9) : const Color(0xFFFFF4CE),
-        border: const Border(
+        color: isError ? OutlookTheme.errorBarBackground : OutlookTheme.infoBarBackground,
+        border: Border(
           bottom: BorderSide(color: OutlookTheme.dividerColor),
         ),
       ),
@@ -2143,7 +2165,7 @@ class _InfoBar extends StatelessWidget {
           if (onDismiss != null)
             InkWell(
               onTap: onDismiss,
-              child: const Icon(
+              child: Icon(
                 Icons.close,
                 size: 14,
                 color: OutlookTheme.textSecondary,
@@ -2203,14 +2225,14 @@ class _HeaderFields extends StatelessWidget {
               onPressed: isSending ? null : onSend,
               style: OutlinedButton.styleFrom(
                 padding: EdgeInsets.zero,
-                side: const BorderSide(color: OutlookTheme.dividerColor),
+                side: BorderSide(color: OutlookTheme.dividerColor),
               ),
-              child: const Column(
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.send, color: OutlookTheme.primaryBlue),
-                  SizedBox(height: 4),
-                  Text('Send', style: TextStyle(fontSize: 12)),
+                  const SizedBox(height: 4),
+                  const Text('Send', style: TextStyle(fontSize: 12)),
                 ],
               ),
             ),
@@ -2227,7 +2249,7 @@ class _HeaderFields extends StatelessWidget {
                             value: account?.id,
                             isDense: true,
                             isExpanded: true,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: OutlookTheme.textPrimary,
                             ),
@@ -2341,7 +2363,7 @@ class _FieldRow extends StatelessWidget {
     );
     return Container(
       constraints: const BoxConstraints(minHeight: 34),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Row(
@@ -2443,7 +2465,7 @@ class _RecipientFieldState extends State<RecipientField> {
           alignment: Alignment.topLeft,
           child: Material(
             elevation: 4,
-            shape: const RoundedRectangleBorder(
+            shape: RoundedRectangleBorder(
               side: BorderSide(color: OutlookTheme.dividerColor),
             ),
             child: ConstrainedBox(
@@ -2503,7 +2525,7 @@ class _AttachmentStrip extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(84, 6, 12, 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OutlookTheme.dividerColor)),
       ),
       child: Wrap(
@@ -2511,7 +2533,7 @@ class _AttachmentStrip extends StatelessWidget {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          const Text(
+          Text(
             'Attached',
             style: TextStyle(fontSize: 12, color: OutlookTheme.textSecondary),
           ),
@@ -2525,7 +2547,7 @@ class _AttachmentStrip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.insert_drive_file_outlined,
                     size: 14,
                     color: OutlookTheme.textSecondary,

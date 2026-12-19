@@ -10,8 +10,10 @@ import '../../models/folder.dart';
 import '../../providers/account_provider.dart';
 import '../../providers/mail_provider.dart';
 import '../../services/data_store.dart';
+import '../../services/default_mail_app.dart';
 import '../../services/spell_checker.dart';
 import '../../theme/outlook_theme.dart';
+import '../../theme/theme_controller.dart';
 import '../../widgets/common.dart';
 import '../../widgets/compose/signature_editor.dart';
 import '../calendar/calendar_view.dart';
@@ -55,7 +57,7 @@ class _BackstageViewState extends State<BackstageView> {
         children: [
           Container(
             width: 190,
-            color: OutlookTheme.primaryBlue,
+            color: OutlookTheme.titleBarBackground,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -115,8 +117,10 @@ class _BackstageViewState extends State<BackstageView> {
               },
               child: Focus(
                 autofocus: true,
-                child: Container(
-                  color: Colors.white,
+                // A Material (not a colored box) so list tiles and ink
+                // splashes paint on the page.
+                child: Material(
+                  color: OutlookTheme.surface,
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(40, 32, 40, 32),
                     child: switch (_page) {
@@ -196,7 +200,7 @@ class _PageTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 20),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: OutlookTheme.fontFamily,
           fontFamilyFallback: OutlookTheme.fontFamilyFallback,
           fontSize: 30,
@@ -284,7 +288,7 @@ class _TileState extends State<_Tile> {
                           fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(widget.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12.5, color: OutlookTheme.textSecondary)),
                 ],
               ),
@@ -339,7 +343,7 @@ class _InfoPageState extends State<_InfoPage> {
                         value: a.id,
                         child: Row(
                           children: [
-                            const Icon(Icons.mail_outline,
+                            Icon(Icons.mail_outline,
                                 size: 18, color: OutlookTheme.primaryBlue),
                             const SizedBox(width: 10),
                             Text(a.emailAddress,
@@ -348,7 +352,7 @@ class _InfoPageState extends State<_InfoPage> {
                             Text(
                               '${a.protocol.label}${a.isDefault ? ' · default' : ''}'
                               '${a.isEnabled ? '' : ' · disabled'}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12, color: OutlookTheme.textMuted),
                             ),
                           ],
@@ -604,9 +608,79 @@ class _SecretStoreOptionState extends State<_SecretStoreOption> {
               fontSize: 12,
               color: error == null
                   ? OutlookTheme.textSecondary
-                  : Colors.red.shade700),
+                  : OutlookTheme.errorText),
         ),
       ],
+    );
+  }
+}
+
+class _DefaultMailAppOption extends StatefulWidget {
+  const _DefaultMailAppOption();
+
+  @override
+  State<_DefaultMailAppOption> createState() => _DefaultMailAppOptionState();
+}
+
+class _DefaultMailAppOptionState extends State<_DefaultMailAppOption> {
+  late Future<(DefaultMailAppState, String?)> _state = DefaultMailApp.check();
+
+  Future<void> _makeDefault() async {
+    final ok = await DefaultMailApp.makeDefault();
+    if (!mounted) return;
+    showStatusMessage(
+      context,
+      ok
+          ? 'Look In now opens email links'
+          : 'Could not change the default email app',
+      isError: !ok,
+    );
+    setState(() => _state = DefaultMailApp.check());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _state,
+      builder: (context, snapshot) {
+        final (state, current) =
+            snapshot.data ?? (DefaultMailAppState.unavailable, null);
+        if (!snapshot.hasData) return const SizedBox(height: 32);
+        final text = switch (state) {
+          DefaultMailAppState.lookIn =>
+            'Look In is your default email app: email links on web pages '
+                'and in other programs open a new message here.',
+          DefaultMailAppState.other =>
+            current == null
+                ? 'No program opens email links on web pages yet.'
+                : 'Email links on web pages open in '
+                      '${DefaultMailApp.displayName(current)}.',
+          DefaultMailAppState.notInstalled =>
+            'To open email links in Look In, install it first '
+                '(packaging/install.sh adds it to your applications).',
+          DefaultMailAppState.unavailable =>
+            'To open email links in Look In, choose it as the email app in '
+                'your desktop\'s Default Applications settings.',
+        };
+        return Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                key: const ValueKey('defaultMailAppState'),
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+            if (state == DefaultMailAppState.other) ...[
+              const SizedBox(width: 12),
+              OutlinedButton(
+                onPressed: _makeDefault,
+                child: const Text('Make Default'),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -644,7 +718,7 @@ class _SpellingOptionsState extends State<_SpellingOptions> {
         }
         final setup = snapshot.data;
         if (setup == null) {
-          return const Text(
+          return Text(
             'Spell checking needs hunspell and a dictionary. Install them '
             'with your package manager (for example the hunspell and '
             'hunspell-en-us packages), then restart Look In.',
@@ -696,7 +770,7 @@ class _SpellingOptionsState extends State<_SpellingOptions> {
                 ),
               ],
             ),
-            const Text(
+            Text(
               'Changes apply to message windows you open next.',
               style: TextStyle(fontSize: 12, color: OutlookTheme.textSecondary),
             ),
@@ -782,7 +856,7 @@ class _CustomDictionaryDialogState extends State<_CustomDictionaryDialog> {
             border: Border.all(color: OutlookTheme.dividerColor),
           ),
           child: _words.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
                     'No words added yet.',
                     style: TextStyle(color: OutlookTheme.textMuted),
@@ -826,7 +900,7 @@ class _OptionsPage extends StatelessWidget {
     Widget heading(String text) => Padding(
           padding: const EdgeInsets.only(top: 16, bottom: 4),
           child: Text(text,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: OutlookTheme.primaryBlue)),
@@ -850,6 +924,26 @@ class _OptionsPage extends StatelessWidget {
                 'appointment reminders',
                 style: TextStyle(fontSize: 13)),
           ),
+          Row(
+            children: [
+              const Text('Office Theme:', style: TextStyle(fontSize: 13)),
+              const SizedBox(width: 12),
+              DropdownButton<OfficeTheme>(
+                key: const ValueKey('officeTheme'),
+                value: context.watch<ThemeController>().choice,
+                isDense: true,
+                items: [
+                  for (final theme in OfficeTheme.values)
+                    DropdownMenuItem(value: theme, child: Text(theme.label)),
+                ],
+                onChanged: (v) {
+                  if (v != null) context.read<ThemeController>().choice = v;
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _DefaultMailAppOption(),
           heading('Mail'),
           toggle('Mark items as read when viewed in the Reading Pane',
               'markReadOnSelect', defaultValue: true),
@@ -941,7 +1035,7 @@ class _OptionsPage extends StatelessWidget {
             title: const Text('Work Offline (don\'t connect to mail servers)',
                 style: TextStyle(fontSize: 13)),
           ),
-          const Text(
+          Text(
             'How often each account checks for new mail is set in its '
             'Account Settings.',
             style: TextStyle(fontSize: 12, color: OutlookTheme.textSecondary),
@@ -1028,10 +1122,10 @@ class _AboutPage extends StatelessWidget {
           const SizedBox(height: 16),
           SelectableText(
             'Data folder: $dataDir',
-            style: const TextStyle(fontSize: 12.5, color: OutlookTheme.textSecondary),
+            style: TextStyle(fontSize: 12.5, color: OutlookTheme.textSecondary),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
               'Copyright (c) 2026 Functionally Unique LLC. Free for '
               'non-commercial use under the FU License; commercial use needs '
               'a separate license.',

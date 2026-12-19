@@ -120,10 +120,10 @@ class EventInteraction extends StatelessWidget {
 
 /// Light category tint used as the background of timed appointments.
 Color eventFillColor(EventCategory category) =>
-    Color.alphaBlend(category.color.withValues(alpha: 0.16), Colors.white);
+    Color.alphaBlend(category.color.withValues(alpha: 0.16), OutlookTheme.surface);
 
 Color _eventBorderColor(EventCategory category) =>
-    Color.alphaBlend(category.color.withValues(alpha: 0.5), Colors.white);
+    Color.alphaBlend(category.color.withValues(alpha: 0.5), OutlookTheme.surface);
 
 Color _darken(Color color) {
   final hsl = HSLColor.fromColor(color);
@@ -179,7 +179,7 @@ class EventBlock extends StatelessWidget {
                         displayTitle(o.event),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: OutlookTheme.textPrimary,
@@ -210,7 +210,7 @@ class EventBlock extends StatelessWidget {
     );
   }
 
-  static const _detailStyle =
+  static TextStyle get _detailStyle =>
       TextStyle(fontSize: 11, color: OutlookTheme.textSecondary);
 }
 
@@ -239,7 +239,7 @@ class EventBar extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(2),
         border: selected
-            ? Border.all(color: const Color(0xFF1B1B1B), width: 2)
+            ? Border.all(color: OutlookTheme.calendarSelectionOutline, width: 2)
             : null,
       ),
       child: Text(
@@ -303,13 +303,13 @@ class EventLine extends StatelessWidget {
                 if (showTime)
                   TextSpan(
                     text: '${formatTime(occurrence.start)} ',
-                    style: const TextStyle(color: OutlookTheme.textSecondary),
+                    style: TextStyle(color: OutlookTheme.textSecondary),
                   ),
                 TextSpan(text: displayTitle(occurrence.event)),
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 color: OutlookTheme.textPrimary,
               ),

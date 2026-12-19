@@ -100,7 +100,7 @@ Future<bool> deleteOccurrenceWithPrompt(
           Text(
             '${formatLongDate(occurrence.start)} · '
             '${formatOccurrenceTime(occurrence)}',
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 12, color: OutlookTheme.textSecondary),
           ),
         ],
