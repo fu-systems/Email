@@ -35,9 +35,10 @@ class MailtoLink {
     // an address never starts with a slash.
     final rest = link.substring('mailto:'.length).replaceFirst(_slashes, '');
     final question = rest.indexOf('?');
-    final to = <EmailAddress>[
-      ..._addresses(question < 0 ? rest : rest.substring(0, question)),
-    ];
+    // An address never ends with a slash either (gvfs can add one).
+    final addresses = (question < 0 ? rest : rest.substring(0, question))
+        .replaceFirst(_trailingSlashes, '');
+    final to = <EmailAddress>[..._addresses(addresses)];
     final cc = <EmailAddress>[];
     final bcc = <EmailAddress>[];
     final subject = <String>[];
@@ -75,11 +76,12 @@ class MailtoLink {
       encoded.isEmpty ? const [] : EmailAddress.parseList(_decode(encoded));
 
   static final _slashes = RegExp(r'^/+');
+  static final _trailingSlashes = RegExp(r'/+$');
   static final _escapes = RegExp(r'(?:%[0-9A-Fa-f]{2})+');
 
   /// Percent-decodes [value]. Unlike form data, `+` is a plus sign here
   /// (as in `ann+news@example.com`). Text a link carries as typed (`Größe`,
-  /// a lone `%`) and escapes that aren't UTF-8 are kept as they are.
+  /// a lone `%`) and escaped bytes that aren't UTF-8 are kept as they are.
   static String _decode(String value) =>
       value.replaceAllMapped(_escapes, (match) {
         final escapes = match[0]!;
@@ -87,10 +89,32 @@ class MailtoLink {
           for (var i = 0; i < escapes.length; i += 3)
             int.parse(escapes.substring(i + 1, i + 3), radix: 16),
         ];
-        try {
-          return utf8.decode(bytes);
-        } on FormatException {
-          return escapes;
+        final text = StringBuffer();
+        var i = 0;
+        while (i < bytes.length) {
+          final length = _sequenceLength(bytes[i]);
+          if (length > 0 && i + length <= bytes.length) {
+            try {
+              text.write(utf8.decode(bytes.sublist(i, i + length)));
+              i += length;
+              continue;
+            } on FormatException {
+              // Not UTF-8: kept below.
+            }
+          }
+          text.write(escapes.substring(i * 3, i * 3 + 3));
+          i++;
         }
+        return text.toString();
       });
+
+  /// The length of the UTF-8 sequence [lead] starts, or 0 when it starts
+  /// none.
+  static int _sequenceLength(int lead) => switch (lead) {
+    < 0x80 => 1,
+    >= 0xC2 && <= 0xDF => 2,
+    >= 0xE0 && <= 0xEF => 3,
+    >= 0xF0 && <= 0xF4 => 4,
+    _ => 0,
+  };
 }

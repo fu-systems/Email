@@ -574,6 +574,11 @@ class OutlookTheme {
         ),
         waitDuration: const Duration(milliseconds: 500),
       ),
+      // The snack bar is dark in the light theme and light in the dark; its
+      // action (Undo after Send) is read when the bar is built.
+      snackBarTheme: SnackBarThemeData(
+        actionTextColor: dark ? titleBarBackground : const Color(0xFF9FD0FF),
+      ),
       popupMenuTheme: dark
           ? PopupMenuThemeData(color: palette.ribbonBackground)
           : null,

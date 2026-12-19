@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -76,6 +77,24 @@ void main() {
         )!.subject,
         'Save 50% today',
       );
+      // A byte that isn't UTF-8 stays as typed; its neighbours decode.
+      expect(
+        MailtoLink.tryParse(
+          'mailto:x@example.com?subject=caf%E9%20au%20lait',
+        )!.subject,
+        'caf%E9 au lait',
+      );
+      expect(
+        MailtoLink.tryParse('mailto:x@example.com?subject=%C3%A9%A0')!.subject,
+        'é%A0',
+      );
+      // mailto://ann@... (not valid, but seen), and gvfs's trailing slash.
+      for (final link in [
+        'mailto://ann@example.com',
+        'mailto://ann@example.com/?subject=Hi',
+      ]) {
+        expect(MailtoLink.tryParse(link)!.to.single.address, 'ann@example.com');
+      }
       // Escapes that aren't UTF-8 stay as they are.
       expect(
         MailtoLink.tryParse('mailto:x@example.com?subject=a%E2%82b')!.subject,
@@ -92,37 +111,80 @@ void main() {
     });
   });
 
-  testWidgets('closeRoute closes its own route under one opened later', (
-    tester,
-  ) async {
-    late BuildContext first;
-    final navigator = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
-      MaterialApp(navigatorKey: navigator, home: const Text('home')),
-    );
-    navigator.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          first = context;
-          return const Text('first message');
-        },
+  group('closeRoute', () {
+    late GlobalKey<NavigatorState> navigator;
+
+    Future<BuildContext> open(WidgetTester tester, String text) async {
+      late BuildContext context;
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (c) {
+            context = c;
+            return Text(text);
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      return context;
+    }
+
+    Future<void> dialog(
+      WidgetTester tester,
+      BuildContext context,
+      String text,
+    ) async {
+      unawaited(showDialog<void>(context: context, builder: (_) => Text(text)));
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() => navigator = GlobalKey<NavigatorState>());
+
+    Future<void> pumpApp(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        navigatorObservers: [RouteStack()],
+        home: const Text('home'),
       ),
     );
-    await tester.pumpAndSettle();
-    // An email link opens another message window meanwhile.
-    navigator.currentState!.push(
-      MaterialPageRoute<void>(builder: (_) => const Text('from a link')),
-    );
-    await tester.pumpAndSettle();
 
-    closeRoute(first);
-    await tester.pumpAndSettle();
-    expect(find.text('from a link'), findsOneWidget);
-    expect(find.text('first message', skipOffstage: false), findsNothing);
+    testWidgets('closes its own route under one opened later', (tester) async {
+      await pumpApp(tester);
+      final first = await open(tester, 'first message');
+      // An email link opens another message window meanwhile.
+      await open(tester, 'from a link');
 
-    navigator.currentState!.pop();
-    await tester.pumpAndSettle();
-    expect(find.text('home'), findsOneWidget);
+      closeRoute(first);
+      await tester.pumpAndSettle();
+      expect(find.text('from a link'), findsOneWidget);
+      expect(find.text('first message', skipOffstage: false), findsNothing);
+
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('takes its own dialogs along, not a later window\'s', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final first = await open(tester, 'first message');
+      await dialog(tester, first, 'address book');
+      closeRoute(first);
+      await tester.pumpAndSettle();
+      expect(find.text('address book'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+
+      final again = await open(tester, 'first message');
+      await dialog(tester, again, 'address book');
+      final later = await open(tester, 'from a link');
+      await dialog(tester, later, 'its dialog');
+      closeRoute(again);
+      await tester.pumpAndSettle();
+      expect(find.text('its dialog'), findsOneWidget);
+      expect(find.text('address book', skipOffstage: false), findsNothing);
+      expect(find.text('first message', skipOffstage: false), findsNothing);
+      expect(find.text('from a link', skipOffstage: false), findsOneWidget);
+    });
   });
 
   group('desktop links', () {

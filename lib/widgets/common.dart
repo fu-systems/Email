@@ -321,14 +321,55 @@ class _HoverButtonState extends State<HoverButton> {
   }
 }
 
-/// Closes the route [context] is in, with [result]. Unlike
-/// `Navigator.pop`, which closes the top route, this closes the right one
-/// when another route was opened above it meanwhile: an email link from the
-/// desktop can open a message window at any time.
+/// Keeps the routes of the navigator it observes, oldest first, so
+/// [closeRoute] can tell a window's own dialogs from windows opened later.
+class RouteStack extends NavigatorObserver {
+  final routes = <Route<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      routes.add(route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      routes.remove(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      routes.remove(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final index = routes.indexOf(oldRoute!);
+    if (index >= 0 && newRoute != null) routes[index] = newRoute;
+  }
+}
+
+/// Closes the route [context] is in, with [result], and the dialogs and
+/// menus it opened. Unlike `Navigator.pop`, which closes the top route,
+/// this closes the right one when another route was opened above it
+/// meanwhile: an email link from the desktop can open a message window at
+/// any time.
 void closeRoute<T extends Object?>(BuildContext context, [T? result]) {
   final navigator = Navigator.of(context);
   final route = ModalRoute.of(context);
-  if (route == null || route.isCurrent) {
+  if (route == null) {
+    navigator.pop(result);
+    return;
+  }
+  final stack = navigator.widget.observers.whereType<RouteStack>().firstOrNull;
+  final index = stack?.routes.indexOf(route) ?? -1;
+  if (index >= 0) {
+    // Its own dialogs sit right above it, before any later window.
+    final own = stack!.routes
+        .skip(index + 1)
+        .takeWhile((r) => r is PopupRoute)
+        .toList();
+    for (final dialog in own.reversed) {
+      navigator.removeRoute(dialog);
+    }
+  }
+  if (route.isCurrent) {
     navigator.pop(result);
   } else {
     navigator.removeRoute(route, result);

@@ -535,6 +535,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
           )) {
         return;
       }
+      if (!mounted) return;
       setState(() {
         _bodyController.text =
             '${RichTextCodec.toPlainText(_quill.document.toDelta().toJson().cast())}'
@@ -639,7 +640,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
       context: context,
       builder: (_) => const AddressBookDialog(),
     );
-    if (result == null) return;
+    if (result == null || !mounted) return;
     void append(TextEditingController c, List<String> entries) {
       if (entries.isEmpty) return;
       final existing = c.text.trim();
@@ -1133,10 +1134,6 @@ class _ComposeScreenState extends State<ComposeScreen> {
         persist: false,
         action: SnackBarAction(
           label: 'Undo',
-          // The snack bar is dark in the light theme and light in the dark.
-          textColor: OutlookTheme.isDark
-              ? OutlookTheme.titleBarBackground
-              : const Color(0xFF9FD0FF),
           onPressed: () {
             final restored = mail.cancelScheduled(message.id);
             if (restored == null) {
@@ -1930,7 +1927,7 @@ class _DelayDeliveryDialogState extends State<_DelayDeliveryDialog> {
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 2),
     );
-    if (picked != null) setState(() => _day = picked);
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   @override

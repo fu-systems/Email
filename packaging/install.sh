@@ -60,7 +60,13 @@ mkdir -p "$APP_DIR" "$PREFIX/bin" "$(dirname "$DESKTOP")" \
   "$(dirname "$ICON")" "$(dirname "$METAINFO")"
 cp -R "$BUNDLE/." "$APP_DIR/"
 ln -sf "$APP_DIR/look_in" "$BIN"
-sed "s|^Exec=look_in|Exec=\"$APP_DIR/look_in\"|" \
+# Quoted only when the path needs it: xdg-open's generic mode (desktops such
+# as sway or i3) doesn't understand quotes.
+case "$APP_DIR" in
+  *[[:space:]\'\<\>\~\;\*\?\#\(\)]*) EXEC="\"$APP_DIR/look_in\"" ;;
+  *) EXEC="$APP_DIR/look_in" ;;
+esac
+sed "s|^Exec=look_in|Exec=$EXEC|" \
   "$ROOT/packaging/systems.fu.look_in.desktop" > "$DESKTOP"
 cp "$ROOT/packaging/icons/systems.fu.look_in.svg" "$ICON"
 cp "$ROOT/packaging/systems.fu.look_in.metainfo.xml" "$METAINFO"

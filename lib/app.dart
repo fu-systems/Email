@@ -16,6 +16,7 @@ import 'services/data_store.dart';
 import 'services/desktop_links.dart';
 import 'services/notification_service.dart';
 import 'services/sync/graph_pim_sync.dart';
+import 'widgets/common.dart';
 
 /// Material, widgets and editor (flutter_quill) localizations.
 const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
@@ -27,6 +28,9 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
 
 class LookInApp extends StatelessWidget {
   const LookInApp({super.key});
+
+  /// The main navigator's routes (see closeRoute).
+  static final routes = RouteStack();
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +73,7 @@ class LookInApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: OutlookTheme.themeData,
             localizationsDelegates: appLocalizationsDelegates,
+            navigatorObservers: [routes],
             home: const _AppRoot(),
             routes: {
               '/account-setup': (context) => const AccountSetupScreen(),

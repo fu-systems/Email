@@ -243,6 +243,15 @@ void main() {
       );
     });
 
+    test('the Undo action suits each snack bar', () {
+      // Dark bar in the light theme, light bar in the dark.
+      expect(OutlookTheme.themeData.snackBarTheme.actionTextColor,
+          const Color(0xFF9FD0FF));
+      OutlookTheme.palette = OutlookPalette.dark;
+      expect(OutlookTheme.themeData.snackBarTheme.actionTextColor,
+          OutlookPalette.dark.titleBarBackground);
+    });
+
     testWidgets('choosing White while the desktop is light shows White',
         (tester) async {
       // The palette doesn't change, but the choice in Options does.
