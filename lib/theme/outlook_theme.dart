@@ -34,6 +34,9 @@ class OutlookPalette {
   /// Yellow and red message bars.
   final Color infoBarBackground;
   final Color infoBarBorder;
+
+  /// The softer border of bars inside forms (the appointment editor).
+  final Color infoBarOutline;
   final Color infoBarIcon;
   final Color errorBarBackground;
 
@@ -99,6 +102,7 @@ class OutlookPalette {
     required this.listDivider,
     required this.infoBarBackground,
     required this.infoBarBorder,
+    required this.infoBarOutline,
     required this.infoBarIcon,
     required this.errorBarBackground,
     required this.selectedItemBackground,
@@ -156,6 +160,7 @@ class OutlookPalette {
     listDivider: Color(0xFFEAEAEA),
     infoBarBackground: Color(0xFFFFF4CE),
     infoBarBorder: Color(0xFFE8D48A),
+    infoBarOutline: Color(0xFFF2DE9B),
     infoBarIcon: Color(0xFF8A6D00),
     errorBarBackground: Color(0xFFFDE7E9),
     selectedItemBackground: Color(0xFFCDE1F9),
@@ -194,7 +199,7 @@ class OutlookPalette {
   static const dark = OutlookPalette(
     brightness: Brightness.dark,
     primaryBlue: Color(0xFF4A90E2),
-    darkBlue: Color(0xFF2B579A),
+    darkBlue: Color(0xFF1E3F73),
     lightBlue: Color(0xFF4FA3E8),
     accentBlue: Color(0xFF4FA3E8),
     titleBarBackground: Color(0xFF2B579A),
@@ -214,6 +219,7 @@ class OutlookPalette {
     listDivider: Color(0xFF2E2E2E),
     infoBarBackground: Color(0xFF3B3420),
     infoBarBorder: Color(0xFF6B5A1E),
+    infoBarOutline: Color(0xFF6B5A1E),
     infoBarIcon: Color(0xFFE0B94A),
     errorBarBackground: Color(0xFF45262A),
     selectedItemBackground: Color(0xFF264F78),
@@ -286,6 +292,7 @@ class OutlookTheme {
   static Color get listDivider => palette.listDivider;
   static Color get infoBarBackground => palette.infoBarBackground;
   static Color get infoBarBorder => palette.infoBarBorder;
+  static Color get infoBarOutline => palette.infoBarOutline;
   static Color get infoBarIcon => palette.infoBarIcon;
   static Color get errorBarBackground => palette.errorBarBackground;
 
@@ -499,7 +506,8 @@ class OutlookTheme {
       fontFamily: fontFamily,
       primaryColor: primaryBlue,
       scaffoldBackgroundColor: surface,
-      canvasColor: surface,
+      // Light keeps Material's own canvas (#FAFAFA) for menus.
+      canvasColor: dark ? surface : null,
       cardColor: surface,
       colorScheme: dark
           ? ColorScheme.dark(
@@ -529,6 +537,7 @@ class OutlookTheme {
                       useMaterial3: false,
                       brightness: Brightness.dark,
                     ).textTheme.apply(
+                      fontFamily: fontFamily,
                       bodyColor: textPrimary,
                       displayColor: textPrimary,
                     )
@@ -686,13 +695,16 @@ class Paper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = ColoredBox(color: OutlookTheme.paper, child: child);
-    if (!OutlookTheme.isDark) return body;
+    // The same widgets in both themes, so switching keeps the body's state
+    // (its scroll position, the editor's selection).
+    final dark = OutlookTheme.isDark;
     return Theme(
-      data: OutlookTheme.paperThemeData,
+      data: dark ? OutlookTheme.paperThemeData : Theme.of(context),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: OutlookPalette.light.textPrimary),
-        child: body,
+        style: dark
+            ? TextStyle(color: OutlookPalette.light.textPrimary)
+            : const TextStyle(),
+        child: ColoredBox(color: OutlookTheme.paper, child: child),
       ),
     );
   }

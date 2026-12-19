@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:look_in/services/default_mail_app.dart';
 import 'package:look_in/services/desktop_links.dart';
 import 'package:look_in/services/mailto.dart';
+import 'package:look_in/widgets/common.dart';
 
 void main() {
   group('mailto links', () {
@@ -44,6 +46,43 @@ void main() {
       expect(MailtoLink.tryParse('https://example.com'), isNull);
     });
 
+    test('links handed over by GIO, fragments, and text as typed', () {
+      // With gvfs, GFile turns mailto:ann@... into mailto:///ann@...
+      final gio = MailtoLink.tryParse('mailto:///ann@example.com?subject=Hi')!;
+      expect(gio.to.single.address, 'ann@example.com');
+      expect(gio.subject, 'Hi');
+      expect(MailtoLink.tryParse('mailto:///')!.to, isEmpty);
+
+      final fragment = MailtoLink.tryParse(
+        'mailto:sales@example.com?body=Hello%20there#contact',
+      )!;
+      expect(fragment.to.single.address, 'sales@example.com');
+      expect(fragment.body, 'Hello there');
+      expect(
+        MailtoLink.tryParse('mailto:sales@example.com#top')!.to.single.address,
+        'sales@example.com',
+      );
+
+      // Raw non-ASCII text and a stray % don't stop the rest decoding.
+      expect(
+        MailtoLink.tryParse(
+          'mailto:x@example.com?subject=Anfrage%20zu%20Größe',
+        )!.subject,
+        'Anfrage zu Größe',
+      );
+      expect(
+        MailtoLink.tryParse(
+          'mailto:x@example.com?subject=Save%2050%%20today',
+        )!.subject,
+        'Save 50% today',
+      );
+      // Escapes that aren't UTF-8 stay as they are.
+      expect(
+        MailtoLink.tryParse('mailto:x@example.com?subject=a%E2%82b')!.subject,
+        'a%E2%82b',
+      );
+    });
+
     test('files are never attached', () {
       final link = MailtoLink.tryParse(
         'mailto:x@example.com?attach=/etc/passwd&attachment=~/.ssh/id_rsa',
@@ -51,6 +90,39 @@ void main() {
       expect(link.to.single.address, 'x@example.com');
       expect(link.body, isEmpty);
     });
+  });
+
+  testWidgets('closeRoute closes its own route under one opened later', (
+    tester,
+  ) async {
+    late BuildContext first;
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(navigatorKey: navigator, home: const Text('home')),
+    );
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          first = context;
+          return const Text('first message');
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    // An email link opens another message window meanwhile.
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const Text('from a link')),
+    );
+    await tester.pumpAndSettle();
+
+    closeRoute(first);
+    await tester.pumpAndSettle();
+    expect(find.text('from a link'), findsOneWidget);
+    expect(find.text('first message', skipOffstage: false), findsNothing);
+
+    navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   group('desktop links', () {

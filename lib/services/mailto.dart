@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/email_message.dart';
 
 /// A `mailto:` link (RFC 6068), as the message it asks for.
@@ -24,9 +26,14 @@ class MailtoLink {
   /// The link [text] (`mailto:ann@example.com?subject=Hi`), or null when it
   /// isn't a `mailto:` link.
   static MailtoLink? tryParse(String text) {
-    final link = text.trim();
+    var link = text.trim();
     if (!link.toLowerCase().startsWith('mailto:')) return null;
-    final rest = link.substring('mailto:'.length);
+    // A fragment (#...) is not part of the message.
+    final hash = link.indexOf('#');
+    if (hash >= 0) link = link.substring(0, hash);
+    // GIO (with gvfs) hands links over as "mailto:///ann@example.com";
+    // an address never starts with a slash.
+    final rest = link.substring('mailto:'.length).replaceFirst(_slashes, '');
     final question = rest.indexOf('?');
     final to = <EmailAddress>[
       ..._addresses(question < 0 ? rest : rest.substring(0, question)),
@@ -67,15 +74,23 @@ class MailtoLink {
   static List<EmailAddress> _addresses(String encoded) =>
       encoded.isEmpty ? const [] : EmailAddress.parseList(_decode(encoded));
 
+  static final _slashes = RegExp(r'^/+');
+  static final _escapes = RegExp(r'(?:%[0-9A-Fa-f]{2})+');
+
   /// Percent-decodes [value]. Unlike form data, `+` is a plus sign here
-  /// (as in `ann+news@example.com`); a malformed escape is kept as typed.
-  static String _decode(String value) {
-    try {
-      return Uri.decodeComponent(value);
-    } on ArgumentError {
-      return value;
-    } on FormatException {
-      return value;
-    }
-  }
+  /// (as in `ann+news@example.com`). Text a link carries as typed (`Größe`,
+  /// a lone `%`) and escapes that aren't UTF-8 are kept as they are.
+  static String _decode(String value) =>
+      value.replaceAllMapped(_escapes, (match) {
+        final escapes = match[0]!;
+        final bytes = [
+          for (var i = 0; i < escapes.length; i += 3)
+            int.parse(escapes.substring(i + 1, i + 3), radix: 16),
+        ];
+        try {
+          return utf8.decode(bytes);
+        } on FormatException {
+          return escapes;
+        }
+      });
 }

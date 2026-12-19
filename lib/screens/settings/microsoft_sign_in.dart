@@ -372,7 +372,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
       }
       setState(() => _signIn = signIn);
       final tokens = await signIn.result;
-      if (mounted) Navigator.of(context).pop(tokens);
+      if (mounted) closeRoute(context, tokens);
     } on OAuthException catch (e) {
       if (e.error == 'cancelled' || !mounted) return;
       setState(() => _error = e);
@@ -399,9 +399,7 @@ class _BrowserSignInDialogState extends State<_BrowserSignInDialog> {
             onPressed: () async {
               final changed = await showMicrosoftRegistrationDialog(context,
                   store: widget.store);
-              if (changed != null && context.mounted) {
-                Navigator.of(context).pop();
-              }
+              if (changed != null && context.mounted) closeRoute(context);
             },
             child: const Text('Change App Registration...'),
           ),

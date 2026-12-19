@@ -321,6 +321,20 @@ class _HoverButtonState extends State<HoverButton> {
   }
 }
 
+/// Closes the route [context] is in, with [result]. Unlike
+/// `Navigator.pop`, which closes the top route, this closes the right one
+/// when another route was opened above it meanwhile: an email link from the
+/// desktop can open a message window at any time.
+void closeRoute<T extends Object?>(BuildContext context, [T? result]) {
+  final navigator = Navigator.of(context);
+  final route = ModalRoute.of(context);
+  if (route == null || route.isCurrent) {
+    navigator.pop(result);
+  } else {
+    navigator.removeRoute(route, result);
+  }
+}
+
 /// Shows a short message at the bottom of the window.
 void showStatusMessage(BuildContext context, String message,
     {bool isError = false}) {

@@ -142,6 +142,13 @@ static void my_application_open(GApplication* application, GFile** files,
   g_autoptr(FlValue) uris = fl_value_new_list();
   for (gint i = 0; i < n_files; i++) {
     g_autofree gchar* uri = g_file_get_uri(files[i]);
+    // With gvfs, GFile turns "mailto:ann@example.com" into
+    // "mailto:///ann@example.com" (GNOME/glib#1886); undo that.
+    if (g_ascii_strncasecmp(uri, "mailto:///", 10) == 0) {
+      gchar* fixed = g_strconcat("mailto:", uri + 10, nullptr);
+      g_free(uri);
+      uri = fixed;
+    }
     if (self->dart_listening) {
       fl_value_append_take(uris, fl_value_new_string(uri));
     } else {

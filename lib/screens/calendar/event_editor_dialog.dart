@@ -349,7 +349,6 @@ class _EventEditorDialogState extends State<EventEditorDialog> {
 
   Future<void> _delete() async {
     final original = _original!;
-    final navigator = Navigator.of(context);
     final bool deleted;
     if (original.isRecurring && widget.occurrence == null) {
       final cal = context.read<CalendarProvider>();
@@ -371,7 +370,7 @@ class _EventEditorDialogState extends State<EventEditorDialog> {
                 end: original.endTime),
       );
     }
-    if (deleted && mounted) navigator.pop();
+    if (deleted && mounted) closeRoute(context);
   }
 
   // ─── UI ────────────────────────────────────────────────────────────

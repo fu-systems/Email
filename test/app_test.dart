@@ -6,6 +6,7 @@ import 'package:look_in/app.dart';
 import 'package:look_in/models/email_account.dart';
 import 'package:look_in/models/email_message.dart';
 import 'package:look_in/models/folder.dart';
+import 'package:look_in/screens/home_screen.dart';
 import 'package:look_in/services/data_store.dart';
 import 'package:look_in/theme/outlook_theme.dart';
 import 'package:look_in/theme/theme_controller.dart';
@@ -164,9 +165,33 @@ void main() {
     tearDown(() => OutlookTheme.palette = OutlookPalette.light);
 
     Color paperColor(WidgetTester tester) => tester
-        .widget<ColoredBox>(find.descendant(
-            of: find.byType(Paper), matching: find.byType(ColoredBox)))
+        .widget<ColoredBox>(find
+            .descendant(of: find.byType(Paper), matching: find.byType(ColoredBox))
+            .first)
         .color;
+
+    // The folder pane, found by the color it paints.
+    Finder folderPane(OutlookPalette palette) => find.byWidgetPredicate((w) =>
+        w is Container &&
+        w.decoration is BoxDecoration &&
+        (w.decoration! as BoxDecoration).color == palette.folderPaneBackground);
+
+    Finder themeChoice(String label) => find.descendant(
+        of: find.byKey(const ValueKey('officeTheme')), matching: find.text(label));
+
+    Future<void> openOptions(WidgetTester tester) async {
+      await tester.tap(find.text('FILE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Options'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(WidgetTester tester, String label) async {
+      await tester.tap(find.byKey(const ValueKey('officeTheme')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
 
     testWidgets('follows the desktop, keeping the open message',
         (tester) async {
@@ -186,6 +211,11 @@ void main() {
         Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
         Brightness.dark,
       );
+      expect(folderPane(OutlookPalette.dark), findsOneWidget);
+      final home = tester.state(find.byType(HomeScreen));
+      final bodyScroll = tester.state(find
+          .descendant(of: find.byType(Paper), matching: find.byType(Scrollable))
+          .first);
 
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
       await tester.pumpAndSettle();
@@ -194,8 +224,35 @@ void main() {
         Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
         Brightness.light,
       );
-      expect(find.byType(Paper), findsOneWidget,
-          reason: 'switching rebuilds in place: the message stays open');
+      // Colors read from the palette while building are all redrawn, even
+      // under const widgets...
+      expect(folderPane(OutlookPalette.dark), findsNothing);
+      expect(folderPane(OutlookPalette.light), findsOneWidget);
+      // ...and the window is rebuilt in place: the same state, the message
+      // still open and its body not recreated.
+      expect(identical(tester.state(find.byType(HomeScreen)), home), isTrue);
+      expect(
+        identical(
+          tester.state(find
+              .descendant(
+                  of: find.byType(Paper), matching: find.byType(Scrollable))
+              .first),
+          bodyScroll,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('choosing White while the desktop is light shows White',
+        (tester) async {
+      // The palette doesn't change, but the choice in Options does.
+      await pumpApp(tester);
+      await openOptions(tester);
+      expect(themeChoice('Use system setting'), findsOneWidget);
+      await choose(tester, 'White');
+      expect(themeChoice('White'), findsOneWidget);
+      expect(OutlookTheme.isDark, isFalse);
+      expect(store.getString(ThemeController.settingKey), 'white');
     });
 
     testWidgets('Dark Gray is chosen in Options and remembered',
@@ -213,15 +270,10 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      await tester.tap(find.text('FILE'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Options'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('officeTheme')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('White').last);
-      await tester.pumpAndSettle();
+      await openOptions(tester);
+      await choose(tester, 'White');
       expect(OutlookTheme.isDark, isFalse);
+      expect(themeChoice('White'), findsOneWidget);
       expect(store.getString(ThemeController.settingKey), 'white');
     });
   });

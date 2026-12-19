@@ -366,7 +366,7 @@ class InfoBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: OutlookTheme.infoBarBackground,
-        border: Border.all(color: OutlookTheme.infoBarBorder),
+        border: Border.all(color: OutlookTheme.infoBarOutline),
         borderRadius: BorderRadius.circular(2),
       ),
       child: Row(

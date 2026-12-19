@@ -122,6 +122,12 @@ class EventInteraction extends StatelessWidget {
 Color eventFillColor(EventCategory category) =>
     Color.alphaBlend(category.color.withValues(alpha: 0.16), OutlookTheme.surface);
 
+/// The border of a selected appointment: a darker shade of its category,
+/// or a light outline on the dark calendar.
+Color _selectedOutline(Color category) => OutlookTheme.isDark
+    ? OutlookTheme.calendarSelectionOutline
+    : _darken(category);
+
 Color _eventBorderColor(EventCategory category) =>
     Color.alphaBlend(category.color.withValues(alpha: 0.5), OutlookTheme.surface);
 
@@ -155,7 +161,9 @@ class EventBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: eventFillColor(category),
         border: Border.all(
-          color: selected ? _darken(category.color) : _eventBorderColor(category),
+          color: selected
+              ? _selectedOutline(category.color)
+              : _eventBorderColor(category),
           width: selected ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(2),
@@ -285,7 +293,7 @@ class EventLine extends StatelessWidget {
         color: selected ? eventFillColor(occurrence.event.category) : null,
         borderRadius: BorderRadius.circular(2),
         border: Border.all(
-          color: selected ? _darken(color) : Colors.transparent,
+          color: selected ? _selectedOutline(color) : Colors.transparent,
           width: 2,
         ),
       ),

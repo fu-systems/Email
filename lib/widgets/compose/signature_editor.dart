@@ -136,14 +136,17 @@ class _SignatureEditorState extends State<SignatureEditor> {
           height: widget.height,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: OutlookTheme.paper,
             border: Border.all(color: OutlookTheme.dividerColor),
           ),
-          child: RichBodyEditor(
-            controller: c,
-            focusNode: _focus,
-            scrollController: _scroll,
-            placeholder: 'Your signature',
+          // Signatures are part of messages: on paper in both themes.
+          child: Paper(
+            child: RichBodyEditor(
+              controller: c,
+              focusNode: _focus,
+              scrollController: _scroll,
+              placeholder: 'Your signature',
+            ),
           ),
         ),
       ],

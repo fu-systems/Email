@@ -14,6 +14,7 @@ import '../../services/mail_backend.dart';
 import '../../services/oauth/oauth_config.dart';
 import '../../services/oauth/token_manager.dart';
 import '../../theme/outlook_theme.dart';
+import '../../widgets/common.dart';
 import '../../widgets/compose/signature_editor.dart';
 import 'microsoft_sign_in.dart';
 
@@ -378,7 +379,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
     if (!mounted) return;
     // On first run _AppRoot swaps to the home screen by itself.
     if (!widget.isFirstRun && Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
+      closeRoute(context);
     }
   }
 
@@ -1295,7 +1296,9 @@ class MicrosoftSignInButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         backgroundColor: primary ? const Color(0xFF2F2F2F) : Colors.white,
-        foregroundColor: primary ? Colors.white : OutlookTheme.textPrimary,
+        // Microsoft's light button: dark text on white in both themes.
+        foregroundColor:
+            primary ? Colors.white : OutlookPalette.light.textPrimary,
         side: BorderSide(
             color: primary ? const Color(0xFF2F2F2F) : const Color(0xFF8C8C8C)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

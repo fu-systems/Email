@@ -20,8 +20,16 @@ refresh_caches() {
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$(dirname "$DESKTOP")" >/dev/null 2>&1 || true
   fi
-  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-    gtk-update-icon-cache -f -t "$PREFIX/share/icons/hicolor" >/dev/null 2>&1 || true
+  # A newer folder date tells GTK an icon cache is out of date. Only an
+  # existing cache is rebuilt: a new one would hide icons that other
+  # programs add later without updating it.
+  icons="$PREFIX/share/icons/hicolor"
+  if [ -d "$icons" ]; then
+    touch "$icons"
+    if [ -f "$icons/icon-theme.cache" ] &&
+      command -v gtk-update-icon-cache >/dev/null 2>&1; then
+      gtk-update-icon-cache -f -t "$icons" >/dev/null 2>&1 || true
+    fi
   fi
 }
 
@@ -33,6 +41,15 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+# The desktop entry quotes the program's path; these characters would need
+# escaping there (or break the sed below).
+case "$APP_DIR" in
+  *[\"\`\$\\\&\|%]*)
+    echo "The install folder must not contain \" \` \$ \\ & | or %: $APP_DIR" >&2
+    exit 1
+    ;;
+esac
+
 if [ ! -x "$BUNDLE/look_in" ]; then
   echo "No release build found. Run 'flutter build linux --release' first." >&2
   exit 1
@@ -43,7 +60,7 @@ mkdir -p "$APP_DIR" "$PREFIX/bin" "$(dirname "$DESKTOP")" \
   "$(dirname "$ICON")" "$(dirname "$METAINFO")"
 cp -R "$BUNDLE/." "$APP_DIR/"
 ln -sf "$APP_DIR/look_in" "$BIN"
-sed "s|^Exec=look_in|Exec=$APP_DIR/look_in|" \
+sed "s|^Exec=look_in|Exec=\"$APP_DIR/look_in\"|" \
   "$ROOT/packaging/systems.fu.look_in.desktop" > "$DESKTOP"
 cp "$ROOT/packaging/icons/systems.fu.look_in.svg" "$ICON"
 cp "$ROOT/packaging/systems.fu.look_in.metainfo.xml" "$METAINFO"

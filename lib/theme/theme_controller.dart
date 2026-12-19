@@ -37,7 +37,10 @@ class ThemeController extends ChangeNotifier with WidgetsBindingObserver {
     if (value == _choice) return;
     _choice = value;
     _store.setString(settingKey, value.name);
-    if (apply()) notifyListeners();
+    apply();
+    // Also when the palette stays (system light -> White): the choice
+    // shown in Options changed.
+    notifyListeners();
   }
 
   Brightness get brightness => switch (_choice) {
@@ -87,9 +90,13 @@ class ThemeSwitcher extends StatefulWidget {
 }
 
 class _ThemeSwitcherState extends State<ThemeSwitcher> {
+  /// The palette the window was last built with.
+  late OutlookPalette _built;
+
   @override
   void initState() {
     super.initState();
+    _built = OutlookTheme.palette;
     widget.controller.addListener(_changed);
   }
 
@@ -100,6 +107,9 @@ class _ThemeSwitcherState extends State<ThemeSwitcher> {
   }
 
   void _changed() {
+    // Only a new palette needs the whole window built again.
+    if (identical(OutlookTheme.palette, _built)) return;
+    _built = OutlookTheme.palette;
     void rebuild(Element element) {
       element.markNeedsBuild();
       element.visitChildren(rebuild);

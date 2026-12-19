@@ -1122,7 +1122,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
     final mail = context.read<MailProvider>();
     final mode = widget.mode;
     final original = widget.original;
-    navigator.pop();
+    closeRoute(context);
     messenger?.showSnackBar(
       SnackBar(
         content: const Text('Sending...'),
@@ -1133,7 +1133,10 @@ class _ComposeScreenState extends State<ComposeScreen> {
         persist: false,
         action: SnackBarAction(
           label: 'Undo',
-          textColor: const Color(0xFF9FD0FF),
+          // The snack bar is dark in the light theme and light in the dark.
+          textColor: OutlookTheme.isDark
+              ? OutlookTheme.titleBarBackground
+              : const Color(0xFF9FD0FF),
           onPressed: () {
             final restored = mail.cancelScheduled(message.id);
             if (restored == null) {
@@ -1282,9 +1285,8 @@ class _ComposeScreenState extends State<ComposeScreen> {
   }
 
   void _close({String? message}) {
-    final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    navigator.pop();
+    closeRoute(context);
     if (message != null) {
       messenger?.showSnackBar(
         SnackBar(
