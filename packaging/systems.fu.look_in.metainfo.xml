@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>systems.fu.look_in</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://github.com/fu-systems/Email/blob/HEAD/LICENSE</project_license>
+  <name>Look In</name>
+  <summary>Email, calendar and contacts in the style of Outlook 2013</summary>
+  <developer id="systems.fu">
+    <name>Functionally Unique LLC</name>
+  </developer>
+  <description>
+    <p>
+      Look In is a desktop email client with a calendar and an address book,
+      laid out like Outlook 2013: ribbon, folder pane, message list and
+      reading pane.
+    </p>
+    <ul>
+      <li>IMAP, POP3 and SMTP accounts, and Outlook.com and Microsoft 365 through Microsoft Graph with Sign in with Microsoft</li>
+      <li>Microsoft calendars and contacts kept in sync both ways</li>
+      <li>Rich text messages with pictures, spell checking, undo send and delayed delivery</li>
+      <li>Offline first: mail, folders and attachments are kept on your computer</li>
+      <li>Meeting invitations, recurring appointments, reminders and contact groups</li>
+    </ul>
+    <p>
+      Free for personal, educational and other non-commercial use; commercial
+      use needs a license.
+    </p>
+  </description>
+  <launchable type="desktop-id">systems.fu.look_in.desktop</launchable>
+  <url type="homepage">https://github.com/fu-systems/Email</url>
+  <url type="bugtracker">https://github.com/fu-systems/Email/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Mail with the reading pane</caption>
+      <image>https://raw.githubusercontent.com/fu-systems/Email/HEAD/docs/screenshots/mail.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Calendar</caption>
+      <image>https://raw.githubusercontent.com/fu-systems/Email/HEAD/docs/screenshots/calendar.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>People</caption>
+      <image>https://raw.githubusercontent.com/fu-systems/Email/HEAD/docs/screenshots/people.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Email</category>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>email</keyword>
+    <keyword>calendar</keyword>
+    <keyword>contacts</keyword>
+    <keyword>outlook</keyword>
+    <keyword>microsoft 365</keyword>
+  </keywords>
+  <provides>
+    <mediatype>x-scheme-handler/mailto</mediatype>
+    <binary>look_in</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">960</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-09-27">
+      <description>
+        <p>Microsoft accounts through Microsoft Graph, rich text messages, desktop integration.</p>
+      </description>
+    </release>
+  </releases>
+</component>
